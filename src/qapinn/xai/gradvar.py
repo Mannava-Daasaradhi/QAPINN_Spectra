@@ -47,7 +47,15 @@ def gradient_variance(
     compute grad_theta L each time on a FIXED batch (L = mean squared PDE residual, hard
     BC applied). Returns {'var_mean': mean over coordinates of Var[d_theta L],
     'var_per_param': [...], 'n_qubits': n, 'n_layers': L} -- n_qubits/n_layers are read
-    from the model if present (quantum families, Phase 2), else None (classical)."""
+    from the model if present (quantum families, Phase 2), else None (classical).
+
+    The parameters are restored to their values on entry before returning. The training
+    loop runs this instrument at the final checkpoint and then computes the run's final
+    metrics from the same model; until 2026-09-30 the re-initialised values were left in
+    place, so every run that recorded gradvar had its final rel_l2/l_inf/residual_norm
+    measured with the quantum group at its last random draw (the saved checkpoint, written
+    before the instruments ran, is the trained model; see
+    scripts/recompute_final_metrics.py)."""
     params = _select_params(model, group)
 
     if not params:
@@ -61,24 +69,30 @@ def gradient_variance(
     # in-place reinit (_reinit_param) needs a generator on the SAME device as the
     # parameters it draws into (torch.Tensor.uniform_/nn.init requires this).
     reinit_gen = torch.Generator(device=device).manual_seed(DEFAULT_BATCH_SEED + 1)
+    saved = [p.detach().clone() for p in params]
     grads_per_sample = []
-    for _ in range(n_samples):
-        for p in params:
-            _reinit_param(p, reinit_gen)
+    try:
+        for _ in range(n_samples):
+            for p in params:
+                _reinit_param(p, reinit_gen)
 
-        x_c = x.clone().requires_grad_(True)
-        u_full = pde.apply_hard_bc(x_c, model(x_c))
-        residual = pde.residual(x_c, u_full)
-        loss = (residual**2).mean()
+            x_c = x.clone().requires_grad_(True)
+            u_full = pde.apply_hard_bc(x_c, model(x_c))
+            residual = pde.residual(x_c, u_full)
+            loss = (residual**2).mean()
 
-        grads = torch.autograd.grad(loss, params, allow_unused=True)
-        flat = torch.cat(
-            [
-                g.reshape(-1) if g is not None else torch.zeros(p.numel(), dtype=p.dtype, device=p.device)
-                for g, p in zip(grads, params)
-            ]
-        )
-        grads_per_sample.append(flat)
+            grads = torch.autograd.grad(loss, params, allow_unused=True)
+            flat = torch.cat(
+                [
+                    g.reshape(-1) if g is not None else torch.zeros(p.numel(), dtype=p.dtype, device=p.device)
+                    for g, p in zip(grads, params)
+                ]
+            )
+            grads_per_sample.append(flat)
+    finally:
+        with torch.no_grad():
+            for p, value in zip(params, saved):
+                p.copy_(value)
 
     G = torch.stack(grads_per_sample, dim=0)  # [n_samples, N]
     var_per_param = G.var(dim=0, unbiased=True)

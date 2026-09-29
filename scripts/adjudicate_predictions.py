@@ -93,13 +93,30 @@ def portable_record(obj):
     return str(obj)
 
 
+CORRECTED_METRICS_PATH = REPO_ROOT / "results" / "final_metrics_corrected.json"
+# run_id -> the trained model's final rel_l2, filled only under --corrected. Until
+# 2026-09-30 the gradient-variance instrument left the circuit angles re-initialised before
+# the training loop computed a run's final metrics, so metrics.json's rel_l2 is wrong for
+# every quantum run that recorded that instrument; scripts/recompute_final_metrics.py
+# re-evaluates their saved final checkpoints.
+_CORRECTED: dict[str, float] = {}
+
+
+def final_rel_l2(run_dir) -> float:
+    """A run's final rel_l2: the corrected value when --corrected lists the run, else its
+    metrics.json."""
+    run_dir = Path(run_dir)
+    if run_dir.name in _CORRECTED:
+        return _CORRECTED[run_dir.name]
+    return json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))["rel_l2"]
+
+
 def _rel_l2_by_seed(run_dirs: list) -> list[dict]:
     out = []
     for run_dir in run_dirs:
         run_dir = Path(run_dir)
         cfg = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
-        metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
-        out.append({"seed": cfg["seed"], "rel_l2": metrics["rel_l2"]})
+        out.append({"seed": cfg["seed"], "rel_l2": final_rel_l2(run_dir)})
     return out
 
 
@@ -337,7 +354,7 @@ def check_pr9(run_dirs_by_problem: dict) -> dict:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
     from make_figures import make_coverage_vs_error_figure
 
-    result = make_coverage_vs_error_figure(run_dirs_by_problem)
+    result = make_coverage_vs_error_figure(run_dirs_by_problem, rel_l2_of=final_rel_l2)
     worst_rho = max(r["spearman_rho"] for r in result.values())
     return {"verdict": "CONFIRMED" if worst_rho <= -0.7 else "REFUTED", "threshold": -0.7, "by_problem": result}
 
@@ -429,15 +446,27 @@ if __name__ == "__main__":
         help="'submitted': the runs judged at WISER 2026 (default); 'full': the protocol "
         "docs/predictions.md pre-registered, completed after submission",
     )
+    parser.add_argument(
+        "--corrected",
+        action="store_true",
+        help="score quantum runs on their trained model's final rel_l2 from "
+        "results/final_metrics_corrected.json, and write <record>_corrected.json beside the "
+        "original record, which is left as it was",
+    )
     cli = parser.parse_args()
-    protocol = PROTOCOLS[cli.protocol]
+    protocol = dict(PROTOCOLS[cli.protocol])
     exp_dir = REPO_ROOT / "configs" / "exp"
-    if cli.protocol != "submitted":
+    if cli.corrected:
+        _CORRECTED.update({run_id: entry["rel_l2"] for run_id, entry in
+                           json.loads(CORRECTED_METRICS_PATH.read_text(encoding="utf-8")).items()})
+        protocol["output"] = protocol["output"].with_name(protocol["output"].stem + "_corrected.json")
+    if cli.protocol != "submitted" or cli.corrected:
         # The checks draw their figures as a side effect. The paper's figures show the
         # submitted runs, so other protocols draw into their own directory.
         import qapinn.viz.style as _style
 
-        _style.FIGURES_DIR = REPO_ROOT / "results" / "figures" / cli.protocol
+        _style.FIGURES_DIR = REPO_ROOT / "results" / "figures" / (
+            cli.protocol + ("_corrected" if cli.corrected else ""))
 
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
     from cost_ledger import enumerate_core_matrix_run_ids

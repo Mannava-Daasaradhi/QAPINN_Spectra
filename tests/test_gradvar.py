@@ -44,6 +44,29 @@ def test_gradient_variance_empty_group_returns_zero():
     assert gv["var_per_param"] == []
 
 
+def test_gradient_variance_leaves_the_model_parameters_unchanged():
+    # The instrument re-initialises the group n_samples times to measure the variance, then
+    # must put the trained values back: the training loop runs it at the final checkpoint
+    # and computes the run's final metrics from the same model object afterwards.
+    import qapinn.models as models_pkg
+    from qapinn.config import ModelConfig
+
+    pde = Poisson(alpha=0.3)
+    model = models_pkg.build(ModelConfig(family="q_serial"), input_dim=pde.dim, pde=pde)
+    before = {name: p.detach().clone() for name, p in model.named_parameters()}
+    x = pde.eval_grid(64)
+    with torch.no_grad():
+        u_before = model(x).clone()
+
+    gv = gradient_variance(model, pde, n_samples=5, group="quantum")
+
+    assert gv["var_mean"] > 0.0
+    for name, p in model.named_parameters():
+        assert torch.equal(p.detach(), before[name]), f"{name} changed"
+    with torch.no_grad():
+        assert torch.equal(model(x), u_before)
+
+
 def test_barren_plateau_fit_recovers_known_slope():
     import numpy as np
 

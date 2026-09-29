@@ -132,6 +132,25 @@ def test_run_block_mass_probe_points_are_fixed_across_checkpoints(tmp_path):
     assert step0["trace_bb"] == pytest.approx(float(step1["trace_bb"]))
 
 
+def test_every_instrument_at_the_final_checkpoint_leaves_a_quantum_model_unchanged(tmp_path):
+    # run_instruments runs between the final checkpoint and the final metrics, on the same
+    # model object, so no instrument may leave a parameter changed. gradient_variance used to
+    # leave the circuit angles at their last random re-initialisation.
+    import qapinn.models as models_pkg
+
+    cfg = load_config("poisson", "q_serial", seed=0,
+                      overrides={"train.steps_adam": 20, "train.steps_lbfgs": 0, "train.checkpoints": (0, -1)})
+    pde = Poisson(alpha=cfg.pde.params["alpha"])
+    model = models_pkg.build(cfg.model, input_dim=pde.dim, pde=pde)
+    before = {name: p.detach().clone() for name, p in model.named_parameters()}
+
+    final_step = cfg.train.steps_adam + cfg.train.steps_lbfgs
+    run_instruments(model, pde, cfg, final_step, tmp_path, which=tuple(INSTRUMENTS), smoke=True)
+
+    for name, p in model.named_parameters():
+        assert torch.equal(p.detach(), before[name]), f"{name} changed"
+
+
 def test_full_smoke_run_all_instruments_under_120s_writes_expected_files():
     torch.manual_seed(0)
     cfg = load_config("poisson", "c_mlp", seed=0, overrides={"pde.params.alpha": 0.3})

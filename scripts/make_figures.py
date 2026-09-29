@@ -475,7 +475,7 @@ def _achieved_coverage_weighted(run_dir: Path):
     return card.coverage_weighted, card.n_qubits, card.n_layers
 
 
-def make_coverage_vs_error_figure(run_dirs_by_problem: dict[str, list]) -> dict[str, dict]:
+def make_coverage_vs_error_figure(run_dirs_by_problem: dict[str, list], rel_l2_of=None) -> dict[str, dict]:
     """T3.7 -- THE headline figure (project.md SS5.3 step 11). x-axis: achieved
     `coverage_weighted` (recomputed post hoc per run, see `_achieved_coverage_weighted` --
     NOT read from `metrics.json`, whose own field is a dead placeholder). y-axis: median
@@ -495,10 +495,17 @@ def make_coverage_vs_error_figure(run_dirs_by_problem: dict[str, list]) -> dict[
     Returns {problem_label: {"spearman_rho": ..., "spearman_p": ..., "n_points": ...}}.
     Ships whatever the data says -- a flat or non-monotone curve refutes C1 and is not
     hidden or reshaped to look better.
+
+    `rel_l2_of(run_dir)` gives a run's final error; by default its metrics.json value
+    (scripts/adjudicate_predictions.py passes its --corrected-aware reader).
     """
     import json as json_mod
 
     from scipy import stats as scipy_stats
+
+    if rel_l2_of is None:
+        def rel_l2_of(run_dir):
+            return json_mod.loads((Path(run_dir) / "metrics.json").read_text(encoding="utf-8"))["rel_l2"]
 
     fig, ax = plt.subplots(figsize=FIGSIZE["single"])
     results: dict[str, dict] = {}
@@ -508,8 +515,7 @@ def make_coverage_vs_error_figure(run_dirs_by_problem: dict[str, list]) -> dict[
         for run_dir in run_dirs:
             run_dir = Path(run_dir)
             cov, n_q, n_l = _achieved_coverage_weighted(run_dir)
-            metrics = json_mod.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
-            points.append((cov, metrics["rel_l2"], n_q, n_l))
+            points.append((cov, rel_l2_of(run_dir), n_q, n_l))
 
         by_coverage: dict[float, list[tuple[float, int, int]]] = {}
         for cov, rel_l2, n_q, n_l in points:

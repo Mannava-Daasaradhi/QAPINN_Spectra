@@ -151,6 +151,24 @@ def test_pr6_uses_q_random_not_c_mlp(tmp_path):
     assert result["threshold"] == 1.5
 
 
+def test_corrected_final_metrics_replace_recorded_values_only_for_listed_runs(tmp_path, monkeypatch):
+    # --corrected reads results/final_metrics_corrected.json: a run listed there is scored on
+    # its trained model's rel_l2; every other run on its metrics.json, unchanged.
+    import adjudicate_predictions as adj
+
+    by_family = {
+        "q_serial": _family_runs(tmp_path, "q_serial", [0.10, 0.11, 0.09, 0.10, 0.12]),
+        "q_random": _family_runs(tmp_path, "q_random", [0.20, 0.19, 0.21, 0.20, 0.20]),
+    }
+    assert adj.final_rel_l2(by_family["q_serial"][0]) == 0.10
+    assert check_pr6(by_family)["verdict"] == "CONFIRMED"
+
+    monkeypatch.setattr(adj, "_CORRECTED", {f"q_random_{s}": 0.12 for s in range(5)})
+    assert adj.final_rel_l2(by_family["q_random"][0]) == 0.12
+    assert adj.final_rel_l2(by_family["q_serial"][0]) == 0.10
+    assert check_pr6(by_family)["verdict"] == "REFUTED"
+
+
 # --- PR-3 (approximate equality) --------------------------------------------------------
 
 
