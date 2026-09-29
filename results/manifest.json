@@ -23,6 +23,9 @@
   "freq_heatmap_burgers": {
     "run_ids": []
   },
+  "freq_heatmap_groundwater": {
+    "run_ids": []
+  },
   "freq_heatmap_heat": {
     "run_ids": []
   },
