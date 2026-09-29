@@ -20,8 +20,8 @@ the structure of a spectral method with a learned coordinate map.
 \label{sec:prop1}
 
 \begin{proposition}[Circuit spectrum]
-An $L$-layer data-re-uploading circuit, with encoding gate $\exp(-ix\,H^{(l)})$ at layer
-$l$ for Hermitian generator $H^{(l)}=\sum_a \lambda_a^{(l)}\lvert a\rangle\langle a\rvert$,
+An $L$-layer data-re-uploading circuit with encoding gate $\exp(-ix\,H^{(l)})$ at layer
+$l$, for a Hermitian generator $H^{(l)}=\sum_a \lambda_a^{(l)}\lvert a\rangle\langle a\rvert$,
 realizes an observable expectation of the form
 \[
   f(x) \;=\; \sum_{\omega \in \Omega} c_\omega(\theta)\, e^{i\omega x}, \qquad
@@ -68,7 +68,10 @@ distinct frequencies with no degeneracy, a bijection with the balanced-ternary
 representation of the integers in that range (proof: substitute $m_l=d_l-1$ to convert the
 signed sum into an ordinary base-3 expansion shifted by $\tfrac{3^L-1}{2}$). This grows
 \emph{exponentially} in depth, versus $2L+1$ distinct frequencies for linear scaling
-$\omega_l=\omega_0$ --- the design knob almost every prior re-uploading paper leaves fixed.
+$\omega_l=\omega_0$. Exponential scalings of this kind were introduced to make
+re-uploading models expressive \citep{shin2023exponential,kordzanganeh2023exponential};
+what SMCD adds is choosing the spacing $\Delta$ and the depth $L$ from the PDE, so that the
+frequency set lands on the solution's modes.
 
 To guarantee the reachable band covers a target maximum frequency $K$ at ternary spacing
 $\Delta$:
@@ -94,28 +97,28 @@ $S_\varepsilon = \{k : |\hat u(k)| > \varepsilon\|\hat u\|\}$ is therefore compu
 \emph{before training}, from $\hat f$ and $\sigma$ alone.
 \end{proposition}
 
-For Helmholtz, $\sigma(k) = k^2 - |\mathbf{k}|^2$, so $S_\varepsilon$ concentrates near
-$|\mathbf{k}|\approx k$ --- the near-resonant band a classical PINN's low-frequency-first
-learning dynamics reach last, if at all. For the heat equation, $\sigma$ grows
-quadratically with $|\mathbf{k}|$ and the solution decays exponentially in time at every
-nonzero mode, so $S_\varepsilon$ collapses toward $k=0$ as $t$ increases: this is the
-project's negative control (Section~\ref{sec:mechanism}) --- there is little high-frequency
-content for a quantum layer to supply, and SMCD predicts this \emph{a priori}, not just
-observes it after the fact.
+On a Dirichlet interval the Fourier modes are the sines $\sin(k\pi x)$, and for the
+Poisson operator $-u''$ the symbol is $(k\pi)^2$, so each mode of the forcing is divided by
+$(k\pi)^2$: fast forcing produces a small but, for the loss, expensive solution
+component. Where a closed-form symbol is coded, SMCD uses it; otherwise it projects a
+reference solution onto the sines, which for a linear problem gives the same series.
 
 \subsection{Proposition 3 --- Matching condition and resource bound}
 
 \begin{proposition}[Matching \& resource bound]
-If $S_\varepsilon \subseteq \Omega$, the hybrid model represents the solution to
-$\varepsilon$ accuracy with a linear head --- the remaining optimization problem is convex
-in $w$. Covering $S_\varepsilon$ with maximum frequency $K$ and resolution $\Delta$
-requires $L \ge \log_3(2K/\Delta+1)$ layers (ternary scaling, above) and
-$n \ge \lceil d\rceil$ qubits for $d$ input dimensions, plus ancilla wires for any required
+The circuit's output contains only frequencies in $\Omega$ (Proposition~1), so it can
+supply every frequency of the target when $S_\varepsilon \subseteq \Omega$, and none
+outside $\Omega$ at a fixed encoder. Covering $S_\varepsilon$ with maximum frequency $K$
+and resolution $\Delta$ requires $L \ge \log_3(2K/\Delta+1)$ layers (ternary scaling,
+above) and $n \ge d$ qubits for $d$ input dimensions, plus entangled wires for any required
 cross-frequency terms.
 \end{proposition}
 
 This turns architecture choice into arithmetic: given $(K,\Delta,d)$ read off the PDE's own
-symbol and data, $(L,n)$ follow by formula, not by search.
+symbol and data, $(L,n)$ follow by formula, not by search. Coverage makes the right
+frequencies available; it does not make every combination of amplitudes reachable. In one
+circuit all amplitudes $c_\omega(\theta)$ are functions of the same angles, and circuit
+copies (Section~\ref{sec:copies}) are the remedy.
 
 \subsection{Proposition 4 --- NTK consequence}
 \label{sec:prop4}
@@ -148,14 +151,11 @@ which this project's ansatz is. The identity is also checked numerically on rand
 synthetic Jacobians of matched and mismatched sizes; \texttt{src/qapinn/xai/ntk.py}
 implements it. $\blacksquare$
 
-Because $\Omega$ (the quantum block's realized frequency set) is discrete and prescribed
-by construction, $\Theta_q$ has eigen-directions \emph{at} the encoded frequencies with
-eigenvalues bounded below independently of $|n|$ for $n\in\Omega$ --- the exponential/power-law
-eigenvalue decay in $|k|$ that drives classical spectral bias (Section~\ref{sec:background}) is
-replaced by a flat response over $\Omega$. This is the formal statement of ``the quantum
-layer removes spectral bias inside its band,'' and it is what Section~\ref{sec:results}'s NTK
-spectrum figures measure directly: decay exponent inside $\Omega$ versus outside it, for
-matched classical and hybrid models.
+The decomposition is what lets the NTK instrument attribute kernel mass to the classical
+and the quantum parameters separately. The quantum block's tangent features
+$\partial_{\theta_q}u$ are derivatives of the circuit's Fourier series with respect to its
+angles, so in the encoded coordinate they contain only frequencies in $\Omega$; the
+classical block has no such restriction.
 
 \subsection{Algorithm 1 --- SMCD}
 \label{sec:algorithm}
@@ -167,8 +167,8 @@ matched classical and hybrid models.
   $\Omega_x$, tolerance $\varepsilon$, qubit budget $n_{\max}$
 \Ensure encoding generators \& scalings $\{\omega\}$, depth $L$, qubits $n$,
   entangler, observable, ansatz form
-\State \textbf{Symbol:} $\sigma(k) \gets$ Fourier symbol of $\mathcal{L}$ (linearize about a
-  base state if nonlinear; Burgers uses the viscous-scale estimate $k_{\max}\sim 1/\sqrt{\nu}$)
+\State \textbf{Symbol:} $\sigma(k) \gets$ Fourier symbol of $\mathcal{L}$ (for a nonlinear
+  operator, linearize about a base state or use the spectrum of a reference solution)
 \State \textbf{Target:} $\hat S \gets \{k : |\hat f(k)/\sigma(k)| > \varepsilon\} \cup$
   boundary-lift spectral support (time-dependent: union over $t$, record growth rate)
 \State \textbf{Band:} $K \gets \max|k|$ in $\hat S$; $\Delta \gets$ min spacing in $\hat S$;
@@ -177,8 +177,8 @@ matched classical and hybrid models.
   $\omega_j = \Delta\cdot 3^{j-1}$ (Section~\ref{sec:prop1}; fall back to linear
   scaling if $\hat S$ is a dense low band)
 \State \textbf{Width:} $n \gets d + n_{\mathrm{cross}}$, where $n_{\mathrm{cross}}$ covers
-  required mixed-frequency terms (e.g.\ 2-D Helmholtz needs $k_x\pm k_y$ $\Rightarrow$
-  entangle the two coordinate wires)
+  required mixed-frequency terms (e.g.\ a product mode $\sin(ax)\sin(by)$ needs
+  $a\pm b$ $\Rightarrow$ entangle the two coordinate wires)
 \If{$n > n_{\max}$ or $L > L_{\max}$ (barren-plateau depth budget)}
   \State split the band into an octave ensemble (Section~\ref{sec:octave})
 \EndIf
@@ -195,8 +195,9 @@ matched classical and hybrid models.
 \end{algorithmic}
 \end{algorithm}
 
-The design card (final step) is what makes the methodology auditable: every run's
-predicted coverage can be set against its measured error (Section~\ref{sec:mechanism}).
+The design card (final step) is what makes the methodology auditable: it states before
+training which frequencies the circuit can produce, and Section~\ref{sec:mechanism} checks
+the trained models against it.
 
 \subsection{Octave-split circuit ensembles}
 \label{sec:octave}
@@ -205,7 +206,8 @@ When a single circuit cannot cover $\hat S$ within the barren-plateau depth budg
 ($L>L_{\max}$), SMCD falls back to $M$ shallow circuits, each matched to one octave band
 $[2^j\Delta, 2^{j+1}\Delta)$ of $\hat S$, summed at the head. This keeps every individual
 circuit shallow (trainable) while the ensemble covers a wide band --- multi-resolution
-analysis with a quantum basis per resolution level.
+analysis with a quantum basis per resolution level. Neither problem in this paper needs
+it: both are covered by four layers.
 
 \subsection{Circuit copies}
 \label{sec:copies}
@@ -256,14 +258,17 @@ $\pm1\pm3\pm9\pm27$ produce every integer from $-40$ to $40$: 81 frequencies, al
 of $\pi$ up to $40\pi$, covering both targets. One input dimension and no cross terms mean
 one qubit and no entangler.
 
-\paragraph{Groundwater.} Here the solution is a broad mound from recharge plus six small
-ripples from the canals. Its sine series, thresholded at $\varepsilon=10^{-3}$ of the
-largest mode, keeps the 32 multiples of $\pi$ from $\pi$ to $32\pi$: the $\pi$ mode carries
-most of the weight (the mound), and the canals spread the rest up to $32\pi\approx100$.
-Now $K=32\pi$ and $\Delta=\pi$, so $L=\lceil\log_3 65\rceil=4$ again, since $65\le81$. The
-same four ternary layers reach $40\pi$ and cover all 32 targets. The two problems need the
-same circuit for different reasons: Poisson because of one fast mode at $15\pi$,
-groundwater because of many canal harmonics below $32\pi$.
+\paragraph{Groundwater.} Here the solution is a broad mound from recharge, six small
+ripples from the canals, and a straight-line drop between the two river levels. SMCD
+projects the solution onto the sines up to $32\pi$ and keeps every mode above
+$\varepsilon=10^{-3}$ of the largest, which here is every multiple of $\pi$ in that range:
+the $\pi$ mode carries most of the weight (the mound), the straight-line drop adds a tail
+that decays only as $1/k$, and the canal ripples add modes around $11\pi$ and $13\pi$ and
+their harmonics. Now $K=32\pi$ and $\Delta=\pi$, so $L=\lceil\log_3 65\rceil=4$ again,
+since $65\le81$. The same four ternary layers reach $40\pi$ and cover all 32 targets. The
+two problems need the same circuit for different reasons: Poisson because of one fast
+mode at $15\pi$, groundwater because its series has content at every multiple of $\pi$
+up to $32\pi$.
 
 \begin{table}[htbp]
   \centering

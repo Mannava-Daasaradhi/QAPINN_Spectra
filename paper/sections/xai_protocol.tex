@@ -3,54 +3,60 @@
 
 \subsection{Explainable-AI instruments}
 Six instruments run at the same checkpoints (0, 100, 500, 1k, 5k, 20k steps and the final
-step) for every model, problem and seed, so a measured difference cannot come from when or
-how each family was probed (Table~\ref{tab:instruments}). Each instrument's expected
-signature is stated as a pre-registered claim, which guards against the post-hoc
-storytelling PINN explainability work is criticised for \citep{fundamental_flaws_pinns}.
+step) on every model a claim compares, so a measured difference cannot come from when or
+how each family was probed (Table~\ref{tab:instruments}). A claim that rests on an
+instrument was pre-registered with that instrument's deciding metric, which guards
+against the post-hoc storytelling PINN explainability work is criticised for
+\citep{fundamental_flaws_pinns}.
 
 \begin{table}[htbp]
   \centering
   \small
-  \begin{tabular}{p{0.2\linewidth}p{0.37\linewidth}p{0.35\linewidth}}
+  \begin{tabular}{p{0.24\linewidth}p{0.68\linewidth}}
   \toprule
-  Instrument & What it measures & Expected signature for SMCD \\
+  Instrument & What it measures \\
   \midrule
-  NTK spectroscopy \citep{ntk_pikans_2506} & eigenvalues, decay exponent, effective rank
-    and drift $\|\Theta_t-\Theta_0\|_F/\|\Theta_0\|_F$ of the empirical NTK & flatter
-    spectrum inside $\Omega$ than outside (Proposition~4) \\
-  Per-frequency error & error $u_\theta-u^*$ projected on Fourier modes at every checkpoint
-    & improvement over the MLP concentrated inside $\Omega$ \\
-  Attribution & Integrated Gradients of the residual over the domain, with completeness
-    violation and correlation to the true residual & attributions track the residual \\
+  NTK spectroscopy \citep{ntk_pikans_2506} & eigenvalues, effective rank and drift
+    $\|\Theta_t-\Theta_0\|_F/\|\Theta_0\|_F$ of the empirical NTK, split into classical and
+    quantum blocks (Proposition~4) \\
+  Per-frequency error & the error $u_\theta-u^*$ projected on Fourier modes at every
+    checkpoint \\
+  Attribution & Integrated Gradients \citep{sundararajan2017ig} of the residual over the
+    domain, with completeness violation and correlation to the true residual \\
   Fisher information & empirical Fisher spectrum and effective dimension
-    \citep{abbas2021effdim} & separates expressivity from parameter count \\
-  Gradient variance & $\mathrm{Var}[\partial_\theta L]$ against qubit count and depth &
-    stays above the $2^{-n}$ barren-plateau line \citep{mcclean2018barren} \\
+    \citep{abbas2021effdim} \\
+  Gradient variance & $\mathrm{Var}[\partial_\theta L]$ over random re-initialisations,
+    against qubit count and depth \citep{mcclean2018barren} \\
   Probes and landscapes & per-layer ridge-regression $R^2$; 2-D loss slices around the
-    trained point & trained point is a minimum \\
+    trained point \\
   \bottomrule
   \end{tabular}
-  \caption{The six instruments, run identically on classical and hybrid models.}
+  \caption{The six instruments, applied in the same way to classical and hybrid models.}
   \label{tab:instruments}
 \end{table}
+
+The per-frequency instrument uses a fast Fourier transform, whose bins on the unit
+interval are $2\pi$ apart, so $\pi$ and $15\pi$ fall exactly halfway between two bins. For
+the mode-by-mode analysis of Section~\ref{sec:mechanism} the error is therefore projected
+onto the exact modes $\sin(k\pi x)$ instead, which a hard boundary ansatz makes exact:
+the error vanishes at both ends of the interval. These projections are computed after
+training from each run's saved checkpoints or its saved final prediction, and committed
+with the results.
 
 \subsection{Experimental setup}
 \label{sec:setup}
 
-\paragraph{Problems.} Three problems on the unit domain, each with an exact reference:
+\paragraph{Problems.} Two problems on the unit interval, each with an exact reference:
 Poisson, $-u''=f$ with solution $\sin\pi x+0.3\sin15\pi x$, a slow and a fast wave, the
-case spectral bias makes hard; the heat equation with a $15\pi$ ripple in the initial
-condition, a smoothing operator on which SMCD predicts little benefit; and groundwater
-flow under irrigated farmland, the application of Section~\ref{sec:groundwater}.
+case spectral bias makes hard; and groundwater flow under irrigated farmland, the
+application of Section~\ref{sec:groundwater}.
 
 \paragraph{Model families.} Every family uses the same hard boundary ansatz and training
-loop. The SMCD circuit (one copy, or $K$ copies, Section~\ref{sec:copies}); the same
+loop: the SMCD circuit (one copy, or $K$ copies, Section~\ref{sec:copies}); the same
 circuit with random encoding scalings drawn from $U(0.5,3)$, the size-matched test of the
-design itself; an MLP (8{,}513 parameters) and an MLP of the circuit's size; a
-Fourier-feature network (129); and a frequency-matched classical model, a linear head on
-sine and cosine features at exactly the frequencies SMCD targets, sized to match the
-circuit. For all three problems SMCD builds a one-qubit, four-layer circuit with
-$|\Omega|=81$ frequencies (14--18 parameters per copy).
+design itself; an MLP of the circuit's size; and an MLP with 8{,}513 parameters. For both
+problems SMCD builds a one-qubit, four-layer circuit with $|\Omega|=81$ frequencies, with
+14 parameters for one copy and 91 for eight.
 
 Each comparison model is there to answer one question, summarised in
 Table~\ref{tab:baselines}. The most important is the random-frequency circuit: it has the
@@ -67,27 +73,27 @@ rule and nothing else.
   \midrule
   Same circuit, random frequencies & Does choosing the frequencies from the PDE matter,
     at identical size and training? \\
+  One copy of the circuit & What do copies add to a single designed circuit? \\
   MLP of the circuit's size & Is the circuit a better use of the same parameter budget
     than a standard network? \\
   Large MLP (8{,}513 parameters) & How does the circuit compare with a standard PINN that
     has about a hundred times more parameters? \\
-  Fourier-feature network & Does the circuit add anything over the standard classical cure
-    for spectral bias? \\
-  Frequency-matched classical & Given exactly SMCD's frequencies as fixed features, what
-    does a classical linear model achieve? \\
   \bottomrule
   \end{tabular}
   \caption{The comparison models and the question each one answers.}
   \label{tab:baselines}
 \end{table}
 
-\paragraph{Training.} 20{,}000 Adam steps followed by 2{,}000 L-BFGS steps, five seeds per
-configuration. The one-copy circuit uses seeds 0--4 at a common learning rate. The eight-copy circuit was selected on the Poisson problem with seeds 0--2
-from eight configurations ($K\in\{1,2,4,8\}$, two learning rates), while each classical
-family received eight learning-rate candidates, under a selection rule fixed before any
-tuning run; all of its reported results are on held-out seeds 10--14, which played no
-part in selection. Circuits are simulated exactly by a statevector simulator
-cross-checked against PennyLane to $10^{-10}$.
+\paragraph{Training.} 20{,}000 Adam steps with a cosine schedule followed by 2{,}000
+L-BFGS steps. The one-copy circuit was trained on seeds 0--4 at a learning rate of
+$10^{-3}$. The eight-copy circuit was selected on the Poisson problem with tuning seeds
+0--2 from eight configurations ($K\in\{1,2,4,8\}$, learning rates $10^{-3}$ and
+$10^{-2}$), while each classical family received eight learning-rate candidates on the
+same seeds, under a selection rule fixed before any tuning run; the MLP of the circuit's
+size uses the rate chosen for the MLP. All results for the eight-copy circuit and
+every model it is compared with are on held-out seeds 10--14, which played no part in
+selection. Circuits are simulated exactly by a statevector simulator cross-checked against
+PennyLane to $10^{-10}$.
 
 \subsection{Pre-registered claims and how they are scored}
 \label{sec:claims}
@@ -104,7 +110,7 @@ The complete set of pre-registered claims and their verdicts is published with t
 \subsection{Implementation}
 \label{sec:implementation}
 Everything above is implemented in one open codebase (about 5{,}400 lines of library
-code, 4{,}500 of experiment and analysis scripts and 6{,}300 of tests). Its parts are:
+code, 4{,}800 of experiment and analysis scripts and 6{,}400 of tests). Its parts are:
 \begin{itemize}
   \item \textbf{A statevector simulator} for data-re-uploading circuits with exact
     derivatives in the input and the angles, cross-checked against PennyLane to
@@ -112,14 +118,15 @@ code, 4{,}500 of experiment and analysis scripts and 6{,}300 of tests). Its part
   \item \textbf{SMCD itself}: the symbol-based target spectrum, the depth and width
     rules, the octave split and the design card, with a test that every designed circuit
     emits nothing outside $\Omega$.
-  \item \textbf{One training harness} for all seven families (hard or soft boundary
-    conditions, Adam then L-BFGS, deterministic seeding) that records the six instruments
-    at fixed checkpoints and stores every run under a content hash of its configuration.
+  \item \textbf{One training harness} for all seven model families in the codebase (hard
+    or soft boundary conditions, Adam then L-BFGS, deterministic seeding) that records the
+    instruments at fixed checkpoints and stores every run under a content hash of its
+    configuration.
   \item \textbf{An adjudication pipeline} that reads only the stored run records, issues
     every verdict, verifies that each claim was committed before its runs, and redraws
     every figure and table without retraining.
 \end{itemize}
-The experiments comprise 327 recorded training runs, about 130 hours of training on one
-laptop GPU. 402 automated tests and a continuous-integration job rerun the test suite,
-re-derive every verdict and compare every figure against the committed record on each
-change.
+The experiments comprise 533 recorded training runs, about 260 hours of training on one
+laptop (145 of them on its GPU). 405 automated tests and a continuous-integration job
+rerun the test suite, re-derive every pre-registered verdict and compare every figure
+against the committed record on each change.

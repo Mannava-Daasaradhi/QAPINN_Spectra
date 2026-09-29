@@ -31,20 +31,19 @@ output is a Fourier series whose frequency set is fixed, exactly, by its encodin
 join the two facts into a constructive design rule, Spectrum-Matched Circuit Design
 (SMCD): read the frequencies a PDE's solution needs from the operator's Fourier symbol
 and the forcing, then build the circuit whose frequency set covers them, with no
-architecture search. The hybrid model mixes $K$ copies of the designed circuit through a
-linear head. Six explainable-AI instruments, run identically on matched classical and
-hybrid models, test the mechanism rather than only the accuracy, and every claim is
-pre-registered with a numeric threshold and scored by a script. The circuit produces
-exactly its designed frequencies (leakage below $4\times10^{-15}$). Designed frequencies
-beat random ones of the same size on the heat equation ($6.5\times$, one copy), on
-Poisson ($236\times$, eight copies) and on a groundwater problem ($9.9\times$, eight
-copies), on every seed. On waterlogging of farmland from leaking canals, the eight-copy
-circuit reaches 0.09\% error, $18\times$ more accurate than a classical network of the
-same size, and places the waterlogged stretch to within 1\,m. The instruments explain
-the mechanism: 99\% of the improvement lies inside the designed frequency set, where the
-NTK is flatter than outside, and copies matter because in a single circuit every Fourier
-amplitude depends on the same angles, so the optimiser trades the slow wave for the fast
-one; eight copies cut the Poisson error by almost three orders of magnitude.
+architecture search. Because a single circuit sets all its Fourier amplitudes through
+the same few angles, the hybrid model mixes $K$ copies of the designed circuit through a
+linear head. Explainable-AI instruments are applied in the same way to every model, and
+every claim is pre-registered with a numeric threshold and scored by a script. The circuit produces
+exactly its designed frequencies (leakage below $4\times10^{-15}$). With eight copies,
+designed frequencies beat random ones of the same size by $236\times$ on the Poisson
+equation and by $9.9\times$ on a groundwater problem, on every held-out seed, and exact
+per-mode errors show why: random frequencies stop short of the solution's modes and
+leave them unlearned. Copies cut the Poisson error by almost three orders of magnitude,
+because a single circuit gives back the slow wave while it fits the fast one. On
+waterlogging of farmland from leaking canals, the eight-copy circuit reaches 0.09\%
+error, $18\times$ more accurate than a classical network of the same size, and places the
+waterlogged stretch to within 1\,m.
 \end{abstract}
 
 \input{sections/intro}

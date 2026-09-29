@@ -101,8 +101,8 @@ verdict. The model met all five predictions. It reproduces the water table to
 places the waterlogged stretch of the field to within 1\,m (714\,m vs.\ 713\,m exact).
 It also answers the planner's question directly: lining the canals to cut seepage by
 \GWDryCut\% dries the whole field. On the Poisson benchmark the designed circuit beats
-its random-frequency twin by 236$\times$ and a Fourier-feature network by three orders
-of magnitude.
+its random-frequency twin by 236$\times$, because random frequencies cannot reach the
+solution's fast wave and leave it unlearned.
 
 \section*{At a glance}
 \begin{center}
@@ -223,7 +223,6 @@ while keeping exactly the designed frequencies.
 Problems & waterlogged farmland (groundwater flow), Poisson benchmark \\
 Our model & SMCD circuit, 8 copies (91 parameters) \\
 Baselines & the same circuit with random frequencies (91); an MLP of the same size (91);
-  RFF matched, a classical model given the same frequencies (83); Fourier features (129);
   a large MLP (8{,}513) \\
 Training & 20{,}000 Adam + 2{,}000 L-BFGS steps, exact boundary conditions, every model
   at the learning rate tuning chose for it \\
@@ -269,12 +268,23 @@ the frequencies differ. With the frequencies SMCD reads from the equation, the e
 9.9$\times$ lower on the farmland problem and 236$\times$ lower on Poisson, on every
 held-out seed.
 
-\textbf{The gain lands where the design says it should.} Measured frequency by
-frequency against a classical network, 99.4\% of the circuit's improvement on the
-farmland problem and 99.9\% on Poisson lies inside its designed frequency set $\Omega$.
+\textbf{Random frequencies cannot reach the solution.} The random encodings reach
+frequencies of only 6 to 8; the Poisson fast wave sits at $15\pi\approx47$ and the
+farmland solution has modes from $3\pi\approx9.4$ upward. Measured mode by mode after
+training, the random circuit leaves 96\% of the Poisson fast wave unlearned and, at the
+median, 90\% of each farmland mode beyond its reach; the designed circuit leaves
+0.003\% and 0.4\%.
+\begin{center}
+  \includegraphics[width=0.95\linewidth]{mechanism_random_reach}
+\end{center}
 
-\textbf{Independent amplitudes.} The linear head mixes the eight copies, so each wave's
-amplitude can be set on its own while every copy keeps the designed frequencies.
+\textbf{Copies free the amplitudes.} In one circuit every wave's amplitude hangs on the
+same ten angles, so fitting the fast wave pulls the slow one out of place: its error ends
+at twice its starting value. Eight copies mixed by a linear head keep the designed
+frequencies and set each amplitude on its own; both waves are learned.
+\begin{center}
+  \includegraphics[width=0.95\linewidth]{mechanism_copies}
+\end{center}
 
 \section{Checks}
 \begin{center}
@@ -304,7 +314,8 @@ independent finite-difference solver to $5\times10^{-8}$\,m.
 \end{itemize}
 
 \section*{Links}
-Code, data, every run and every figure: \url{https://github.com/Mannava-Daasaradhi/QAPINN_Spectra}.
+Code, data, every run and every figure:\\
+\url{https://github.com/Mannava-Daasaradhi/QAPINN_Spectra}\\
 The full technical paper is \texttt{paper/main.pdf} in the repository.
 
 \end{document}

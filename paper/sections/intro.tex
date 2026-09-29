@@ -14,13 +14,15 @@ data-re-uploading circuit can represent are Fourier series with frequencies set 
 circuit's design. The open question is how to choose that design for a given equation.
 
 A classical physics-informed neural network (PINN) learns low-frequency solution
-components fast and high-frequency components slowly --- spectral bias --- because its
-neural tangent kernel (NTK) eigenspectrum decays with Fourier-mode index. Separately, a
-data-re-uploading variational quantum circuit realises a truncated Fourier series whose
-frequency set is determined exactly by the eigenvalues of its data-encoding Hamiltonians
-\citep{schuld2021effect}. Prior hybrid quantum PINN work
+components fast and high-frequency components slowly --- spectral bias
+\citep{rahaman2019spectral} --- because its neural tangent kernel (NTK) eigenspectrum
+decays with Fourier-mode index \citep{wang2022ntkpinn}. Separately, a data-re-uploading
+variational quantum circuit \citep{perezsalinas2020reuploading} realises a truncated
+Fourier series whose frequency set is determined exactly by the eigenvalues of its
+data-encoding Hamiltonians \citep{schuld2021effect}. Quantum circuits have been trained to
+solve differential equations directly \citep{kyriienko2021dqc}, and hybrid quantum PINNs
 \citep{hybrid_qpinn_mlst,hybrid_when_where_2606,qpinn_maxwell_2506,cq_hybrid_arch_2511}
-reports accuracy on hand-picked circuit sizes, without a principled way to choose the
+report accuracy on hand-picked circuit sizes, but without a principled way to choose the
 circuit \emph{given} the PDE.
 
 This paper joins the two facts. Given a PDE, the target spectral support is computed
@@ -32,11 +34,10 @@ designed circuit through a linear head: every copy has the designed frequencies,
 head sets their amplitudes independently.
 
 A design rule is only useful if it can be tested, so the project is built around
-measurement. Six explainable-AI instruments run at the same checkpoints on matched
-classical and hybrid models (Section~\ref{sec:xai}), so any difference can be traced to
-the quantum layer. Every claim about the method was written down with a numeric
-threshold and committed to git before the runs that test it, and a script issues every
-verdict.
+measurement. Explainable-AI instruments run at the same checkpoints on the classical and
+hybrid models (Section~\ref{sec:xai}), so a difference can be traced to the quantum
+layer. Every claim about the method was written down with a numeric threshold and
+committed to git before the runs that test it, and a script issues every verdict.
 
 \paragraph{Contributions.}
 \begin{enumerate}
@@ -44,25 +45,22 @@ verdict.
   (Section~\ref{sec:methodology}): four propositions and an algorithm that output the
   encoding scalings, depth, qubit count and entangler deterministically, with a design
   card that can be checked before training.
-\item \textbf{A hybrid NTK decomposition} for models with disjoint classical and quantum
-  parameters, $\Theta_{\mathrm{hyb}}=\Theta_{\mathrm{cl}}+\Theta_q$, with no cross term
-  (Section~\ref{sec:prop4}).
 \item \textbf{Circuit copies}, a model family in which $K$ copies of the designed
   circuit share its frequency set but have independent amplitudes
   (Section~\ref{sec:copies}).
-\item \textbf{An explainable-AI protocol for hybrid PINNs}: six instruments with
-  published metric definitions, run identically on every model family
-  (Section~\ref{sec:xai}).
-\item \textbf{Evidence} on the Poisson and heat equations and on an applied problem,
-  groundwater under irrigated farmland (Sections~\ref{sec:results}--\ref{sec:groundwater}).
+\item \textbf{A measurement protocol for hybrid PINNs}: instruments with published
+  metric definitions, applied in the same way to every model family, including an NTK
+  split into classical and quantum blocks with no cross term (Sections~\ref{sec:prop4}
+  and~\ref{sec:xai}).
+\item \textbf{Evidence} on the Poisson equation and on an applied problem, groundwater
+  under irrigated farmland (Sections~\ref{sec:results}--\ref{sec:groundwater}).
 \end{enumerate}
 
 \paragraph{Findings in brief.} The circuit realises exactly the frequencies SMCD designs,
-and the design matters: against the same circuit with random frequencies, the designed
-circuit is $6.5\times$ more accurate on heat, $236\times$ on Poisson and $9.9\times$ on
-groundwater, on every seed. The instruments show why it works (the improvement lies
-inside the designed frequency set, where the NTK is flat) and why several copies of the
-circuit train far better than one. On waterlogging of farmland, eight copies reach 0.09\%
-error, $18\times$ more accurate than a classical network of the same size, and place the
-waterlogged stretch to within 1\,m. SMCD also predicts, before training, when a quantum
-layer will not help.
+and the design matters: against the same circuit with random frequencies, the eight-copy
+designed circuit is $236\times$ more accurate on Poisson and $9.9\times$ on groundwater,
+on every held-out seed. Exact per-mode errors show why. The random frequencies stop short
+of the solution's modes, which stay unlearned, and a single circuit learns the fast wave
+quickly but gives back the slow one, which eight copies prevent. On waterlogging of
+farmland, eight copies reach 0.09\% error, $18\times$ more accurate than a classical
+network of the same size, and place the waterlogged stretch to within 1\,m.

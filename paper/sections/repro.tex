@@ -7,10 +7,13 @@ trained model. All runs used one machine (NVIDIA RTX 4090 Laptop GPU, 32 CPU cor
 Python 3.12, PyTorch 2.11 (CUDA 12.8), PennyLane 0.45, NumPy 2.4 and SciPy 1.18, pinned by
 \texttt{uv}. A single integer seeds Python, NumPy and PyTorch with deterministic
 algorithms, so two runs at the same seed on the same device give bit-identical metrics.
-Seeds: six-problem matrix 0--4; coverage and barren-plateau sweeps 0--2; model selection
-for circuit copies 0--2; held-out evaluation of the eight-copy circuit and all groundwater
-models 10--14. \texttt{tasks.py test} runs the test suite (about 4 minutes on CPU),
-\texttt{tasks.py figures} redraws every figure from the committed runs (about 30\,s),
-\texttt{tasks.py repro-quick} trains all problems and families at reduced size (about 9
-minutes on CPU), and retraining all 327 recorded runs from scratch takes about 130 hours
-on the machine above.
+Seeds: one-copy circuit and its comparisons 0--4; barren-plateau sweep 0--2; model
+selection for circuit copies 0--2; held-out evaluation of the eight-copy circuit and all
+groundwater models 10--14. Trained checkpoints are not in the repository; the exact
+per-mode errors of the Poisson runs are computed from them once
+(\texttt{scripts/export\_mode\_errors.py}) and committed, and the groundwater runs store
+their final predictions. \texttt{tasks.py test} runs the test suite (about 2 minutes on
+CPU), \texttt{tasks.py figures} and \texttt{tasks.py report} redraw every figure and
+table from the committed runs, \texttt{tasks.py repro-quick} trains all problems and families at reduced size
+(about 9 minutes on CPU), and retraining all 533 recorded runs from scratch takes about
+260 hours on the machine above.

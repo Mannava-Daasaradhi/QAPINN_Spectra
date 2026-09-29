@@ -10,11 +10,11 @@ last done before any training.
     band $K$ and spacing $\Delta$.
   \item Read off the depth $L=\lceil\log_3(2K/\Delta+1)\rceil$, the ternary scalings, the
     qubit count and the entangler (Algorithm~1), and check the design card: coverage
-    should be 1 and the predicted benefit non-trivial.
-  \item If the design card predicts little benefit, as it does for a smoothing operator,
-    stop: a classical PINN is the better tool, and the answer cost no training.
-  \item Otherwise build $K$ copies of the designed circuit behind a linear head and train
-    it like any PINN; eight copies were enough for both problems here.
+    should be 1.
+  \item If the depth exceeds what can be trained, split the band into octaves
+    (Section~\ref{sec:octave}); both problems here needed only four layers.
+  \item Build $K$ copies of the designed circuit behind a linear head and train it like
+    any PINN; eight copies were enough for both problems here.
 \end{enumerate}
 The worked designs of Section~\ref{sec:worked} show the arithmetic is short enough to do
 by hand, and the implementation does it in milliseconds.
@@ -29,11 +29,15 @@ practical consequence: the fine structure decides the planning answer (where the
 table crosses the root zone), and the circuit gets it right to 1\,m.
 
 \paragraph{Explainability as a design check.} The instruments did more than report
-accuracy: the per-frequency error showed that improvements land on the designed
-frequencies, and the same instrument exposed why a single circuit trades a slow wave for a
-fast one, which led directly to circuit copies. Running the same instruments at the same
-checkpoints on every model turned them from after-the-fact illustrations into tests,
-and each expected signature was stated before the runs.
+accuracy. The error, tracked mode by mode, exposed why a single circuit trades a slow wave
+for a fast one, which led directly to circuit copies, and it shows that random
+frequencies fail exactly at the modes they cannot reach. Two lessons carry over to other
+hybrid models. First, a diagnostic has to be able to tell models apart: a statistic such
+as ``the share of the improvement inside $\Omega$'' is close to 100\% for every model when
+$\Omega$ spans the whole band in which the error lies, so the informative comparison is
+mode by mode against a model with the wrong frequencies. Second, instruments must not
+disturb the model they measure; the test suite checks that every instrument leaves the
+parameters unchanged.
 
 \paragraph{Towards hardware.} Everything a PINN needs from the circuit is available on
 quantum hardware without approximation. The circuit's output is an expectation value;

@@ -21,10 +21,9 @@ with $c_j=(j-\tfrac12)L/6$. The scenario uses values within textbook ranges
 \citep{freeze1979groundwater,todd2005groundwater}, not calibrated to one site:
 transmissivity $T=100$\,m$^2$/day (silty sand), $R_0=0.4$\,mm/day, $q=0.4$\,m$^2$/day,
 $\sigma=30$\,m, $h_A=1$\,m, $h_B=0$. On $x=X/L$ this is $-u''=f$, the Poisson operator
-with non-zero boundary values, so every model and instrument applies unchanged. The
-canals fix the frequencies before any training: SMCD's target spectrum is the 32
-multiples of $\pi$ up to $32\pi$, and it designs a one-qubit, four-layer circuit that
-covers them (Section~\ref{sec:worked}).
+with non-zero boundary values, so every model and instrument applies unchanged. SMCD
+computes the target spectrum before any training and designs a one-qubit, four-layer
+circuit that covers it (Section~\ref{sec:worked}).
 
 Because $\sigma(z\Phi(z)+\phi(z))$ with $z=(X-c)/\sigma$ has second derivative
 $\phi(z)/\sigma$, the head has a closed form. An independent second-order
@@ -117,10 +116,9 @@ structure is exactly the canal ripple that SMCD's frequencies are chosen to capt
 
 \subsection{Can the trained model answer it?}
 The eight-copy SMCD circuit was trained on held-out seeds 10--14 at the full training
-budget, against a random-frequency circuit, an MLP and a frequency-matched classical
-model all of the same size, and the large MLP (Table~\ref{tab:gw},
-Figure~\ref{fig:gwmodels}). Five claims about it were pre-registered, and all five hold on
-every seed.
+budget, against a random-frequency circuit and an MLP of the same size, and the large
+MLP (Table~\ref{tab:gw}, Figure~\ref{fig:gwmodels}). Five claims about it were
+pre-registered, and all five hold on every seed.
 
 \input{sections/groundwater_tables}
 
@@ -130,21 +128,16 @@ millimetres, far below what any field measurement could resolve. The circuit is
 $18\times$ more accurate than an MLP with the same 91 parameters and $9.9\times$ more
 accurate than the same circuit with random frequencies, both on every paired seed, and it
 is also more accurate than the 8{,}513-parameter MLP, with about 1\% of its parameters.
-99.4\% of its improvement over the MLP lies inside $\Omega$, so the canal harmonics SMCD
-read off the forcing are where the accuracy comes from.
+The fourth claim, that its gain over the MLP lies inside $\Omega$ (99.4\%), holds at
+98--100\% for the random-frequency circuit and the small MLP as well, because $\Omega$
+spans the whole band in which these solutions carry error; the mode-by-mode comparison
+with random frequencies (Section~\ref{sec:mechanism}) is the test of the design.
 
 \paragraph{It answers the practical question.} Relative error is not what a planner
 needs; the waterlogged length is. The circuit places it at 714\,m against the exact
 713\,m. The same-size MLP, with 1.7\% error, gives 672\,m, 6\% short, because a small
 error near the 7.5\,m threshold moves where the water table crosses it. Getting the
 planning decision right requires accuracy well below 1\%, and the circuit delivers it.
-
-\paragraph{Why the circuit beats fixed features here.} The classical model handed the
-same frequencies reaches 22.9\% error and predicts no waterlogging. A plausible reason,
-not tested here, is that the solution is a broad mound plus small canal ripples: a linear
-head on fixed sine features at the canal harmonics represents the ripples but not the
-mound, while the circuit's trainable encoder can shift and scale its frequencies to fit
-both.
 
 \begin{figure}[htbp]
   \centering

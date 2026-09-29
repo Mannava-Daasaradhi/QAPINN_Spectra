@@ -17,9 +17,10 @@ residual's tangent kernel \citep{jacot2018ntk}, gradient-flow training in the la
 linearises to $\dot e = -\Theta_0 e$, so each eigenmode of $\Theta_0$ decays as
 $\exp(-\lambda_i t)$. For a tanh or ReLU MLP the eigenvalues decay roughly as a power law
 in Fourier-mode index, so high-frequency components are learned last and slowly
-(Figure~\ref{fig:staircase}). Fourier-feature encodings \citep{tancik2020fourier} are the
-standard classical fix, and therefore a necessary baseline: a quantum layer that beats
-only a plain MLP has bought nothing Fourier features do not already supply.
+\citep{rahaman2019spectral,wang2022ntkpinn} (Figure~\ref{fig:staircase}). Fourier-feature
+encodings, which feed the network sines and cosines of the input at chosen or random
+frequencies, are the standard classical remedy \citep{tancik2020fourier}, with multi-scale
+variants for PINNs \citep{wang2021eigenvector}.
 
 \begin{figure}[htbp]
   \centering
@@ -31,29 +32,49 @@ only a plain MLP has bought nothing Fourier features do not already supply.
   \label{fig:staircase}
 \end{figure}
 
-\textbf{Hard boundary conditions.} The ansatz $u = B(x) + D(x)\,N(x)$, with $D$ vanishing
-on the boundary and $B$ matching the boundary data, satisfies the boundary conditions by
-construction and removes the boundary-loss block of the NTK.
+\textbf{Hard boundary conditions.} The ansatz $u = B(x) + D(x)\,N(x)$
+\citep{lagaris1998ann}, with $D$ vanishing on the boundary and $B$ matching the boundary
+data, satisfies the boundary conditions by construction and removes the boundary-loss
+block of the NTK.
 
 \subsection{Quantum side}
 
-\textbf{Re-uploading circuits are Fourier series.} For encoding gates $\exp(-ix H^{(l)})$
-with generator eigenvalues $\{\lambda^{(l)}_a\}$, an $L$-layer re-uploading circuit's
-output is a truncated Fourier series whose frequencies are the signed sums of per-layer
-eigenvalue differences \citep{schuld2021effect}. This is the fact SMCD engineers on
-(Proposition~1).
+\textbf{Re-uploading circuits are Fourier series.} Encoding the input several times,
+interleaved with trainable gates, makes even a single qubit a universal approximator
+\citep{perezsalinas2020reuploading}. For encoding gates $\exp(-ix H^{(l)})$ with
+generator eigenvalues $\{\lambda^{(l)}_a\}$, an $L$-layer re-uploading circuit's output is
+a truncated Fourier series whose frequencies are the signed sums of per-layer eigenvalue
+differences \citep{schuld2021effect}. This is the fact SMCD engineers on
+(Proposition~1). Scaling the encoding exponentially with depth makes the number of
+frequencies grow exponentially rather than linearly
+\citep{shin2023exponential,kordzanganeh2023exponential}, and the frequencies can also be
+made trainable \citep{jaderberg2024frequencies}. Averaged over parameters, the
+high-frequency amplitudes of re-uploading models are suppressed
+\citep{barthe2024gradients}, so which frequencies a circuit \emph{can} produce and which
+it learns are separate questions; this paper measures both.
 
 \textbf{Exact derivatives on hardware.} The parameter-shift rule
 $\partial_\theta f = \tfrac12[f(\theta+\pi/2) - f(\theta-\pi/2)]$ holds for Pauli-generated
-gates, and because the input $x$ enters as a rotation angle, $\partial_x f$ is also exact
-by a shift. The PINN residual can therefore be computed exactly on quantum hardware, not
-only in simulation.
+gates \citep{mitarai2018qcl,schuld2019gradients}, and because the input $x$ enters as a
+rotation angle, $\partial_x f$ is also exact by a shift. The PINN residual can therefore be
+computed exactly on quantum hardware, not only in simulation.
 
 \textbf{Barren plateaus.} $\mathrm{Var}[\partial_\theta C]$ decays exponentially in qubit
-count for a global cost on a deep random circuit \citep{mcclean2018barren}. SMCD avoids
-this by construction: the depth rule picks the \emph{minimum} depth that covers the target
-band, the observable is local, and angles start small.
+count for a global cost on a deep random circuit \citep{mcclean2018barren}, while a local
+cost on a shallow circuit keeps it at worst polynomially small \citep{cerezo2021cost}.
+SMCD is designed to stay in the second regime: the depth rule picks the \emph{minimum}
+depth that covers the target band, the observable is local, and angles start small.
 
 \textbf{Effective dimension.} The effective dimension of \citet{abbas2021effdim}, from the
 empirical Fisher spectrum, measures capacity beyond parameter count and is reported for
 every family.
+
+\subsection{Where this work sits}
+Prior hybrid quantum PINNs choose the circuit's size and encoding by hand and report the
+accuracy that results
+\citep{hybrid_qpinn_mlst,hybrid_when_where_2606,qpinn_maxwell_2506,cq_hybrid_arch_2511};
+work on the expressivity of re-uploading models characterises which frequencies an
+encoding can produce, independently of any equation
+\citep{schuld2021effect,shin2023exponential,kordzanganeh2023exponential}. SMCD connects
+the two: it reads the frequencies a particular PDE needs and chooses the encoding, the
+depth and the width from them before any training.

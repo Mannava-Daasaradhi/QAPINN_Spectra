@@ -6,17 +6,17 @@ arithmetic: the operator's Fourier symbol and the forcing give the frequencies t
 solution needs, and the encoding scalings, depth, qubit count and entangler follow by
 formula. The circuit it builds produces exactly the designed frequencies, and those
 frequencies matter: against the same circuit with random ones, the designed circuit is
-$6.5\times$ more accurate on the heat equation, $236\times$ on Poisson and $9.9\times$ on
-groundwater, on every seed.
+$236\times$ more accurate on Poisson and $9.9\times$ on groundwater, on every held-out
+seed.
 
-The explainability instruments show how. The improvement lies on the designed
-frequencies, where the NTK is flat, and a single circuit's Fourier amplitudes are coupled
-through shared angles, so it trades a slow wave for a fast one. Mixing eight copies of the
-designed circuit through a linear head keeps the frequency set and frees the amplitudes.
-On waterlogging of farmland from leaking canals, that model reaches 0.09\% error,
-$18\times$ more accurate than a classical network of the same size, and answers the
-planning question to within 1\,m. SMCD also tells a user in advance, from the equation
-alone, when a quantum layer will not help.
+The per-mode errors show how. Random frequencies stop short of the solution's modes and
+leave them unlearned, while the designed set reaches every one of them. A single circuit's
+Fourier amplitudes are coupled through shared angles, so it learns the fast wave quickly
+but gives back the slow one; mixing eight copies of the designed circuit through a linear
+head keeps the frequency set and frees the amplitudes, and both waves are learned. On
+waterlogging of farmland from leaking canals, that model reaches 0.09\% error, $18\times$
+more accurate than a classical network of the same size, and answers the planning
+question to within 1\,m.
 
 The most direct next steps are running the designed circuits on quantum hardware,
 extending SMCD to problems of higher dimension, and applying it to further problems whose
