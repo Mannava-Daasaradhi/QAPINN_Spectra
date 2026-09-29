@@ -13,6 +13,22 @@ htmlcov/
 # Results — keep small artifacts (config.yaml, metrics.json, design_card.json, xai/*.npz),
 # exclude only raw checkpoints
 results/runs/*/checkpoints/
+# Design cards of the multi-qubit Helmholtz depth-sweep circuits list every frequency
+# vector of Omega (3 MB to 843 MB each, over GitHub's file limit). No script reads a
+# run's design_card.json; each is regenerated from the run's config.yaml by
+# qapinn.smcd.design.smcd, which is deterministic.
+results/runs/27d55bfd97f5/design_card.json
+results/runs/2ea2df7883b5/design_card.json
+results/runs/4c6f6665d88f/design_card.json
+results/runs/5250029b43aa/design_card.json
+results/runs/5ce71d310eb0/design_card.json
+results/runs/75d7915291d2/design_card.json
+results/runs/8fc1e4c18879/design_card.json
+results/runs/a3946df090ca/design_card.json
+results/runs/b216c2141ae6/design_card.json
+results/runs/c07f1654467e/design_card.json
+results/runs/d914786920c1/design_card.json
+results/runs/ed754bd9a08a/design_card.json
 
 # Expensive-but-regenerable reference caches (T0.12+) -- deterministic from code + config,
 # regenerated on demand rather than committed as binary blobs

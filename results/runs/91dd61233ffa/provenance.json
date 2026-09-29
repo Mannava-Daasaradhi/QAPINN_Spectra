@@ -1,0 +1,15 @@
+{
+  "device": "cuda",
+  "git_sha": "ba44959f294e5868718603e4239f03e84775e537",
+  "hostname": "MSI",
+  "python_version": "3.12.13",
+  "run_id": "91dd61233ffa",
+  "seed": 0,
+  "versions": {
+    "numpy": "2.4.4",
+    "pennylane": "0.45.1",
+    "scipy": "1.18.0",
+    "torch": "2.11.0+cu128"
+  },
+  "wall_clock_s": 193.2893362045288
+}

@@ -1,0 +1,15 @@
+{
+  "device": "cpu",
+  "git_sha": "9edbe9a36fe47fe6b87bd014c8d6f562f8dbc08d",
+  "hostname": "MSI",
+  "python_version": "3.12.13",
+  "run_id": "6f08d41d1abc",
+  "seed": 14,
+  "versions": {
+    "numpy": "2.4.4",
+    "pennylane": "0.45.1",
+    "scipy": "1.18.0",
+    "torch": "2.11.0+cu128"
+  },
+  "wall_clock_s": 4843.931565284729
+}
