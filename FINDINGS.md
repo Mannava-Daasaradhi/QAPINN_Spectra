@@ -4,6 +4,15 @@
 (2026-08-02T21:00:03+05:30). Mechanically verified (T3.10) to predate every completed
 run's `provenance.json` `git_sha` in the real T3.1-T3.6 experiment matrix.
 
+> **Post-submission errata (2026-09-30).** An instrument bug made the recorded final error
+> of every quantum run in the core matrix and sweeps wrong (E7). The committed records are
+> unchanged; the trained models' values and the verdicts they give are in
+> `results/final_metrics_corrected.json` and `results/adjudication_*_corrected.json`. Three
+> verdicts change at the full protocol, one in the submitted record. Quantum-family
+> numbers in F1–F13 below are recorded values. Results after the submission (full
+> protocol, circuit copies, groundwater) and errata E7–E11:
+> [After the submission](#after-the-submission-branch-v2-2026-09-28-to-2026-09-30).
+>
 > **Post-submission errata (2026-09-25).** The version judged at the WISER 2026 BQP
 > Challenge is tag `v1.0-submission`. After the competition we found two stale or
 > mis-computed numbers (F3, F4), wrong frequency bands in the paper figures, and four
@@ -330,3 +339,134 @@ now reproduces their exact run IDs, and a test pins them. The twelve
 history. Pre-registration ordering is therefore verified for the 181 runs of the six
 pre-registered experiments (`python scripts/verify_preregistration.py`: 0 violations);
 T4.9 was a post-adjudication fairness check, not a prediction.
+
+## After the submission (branch `v2`, 2026-09-28 to 2026-09-30)
+
+Design and amendments: `docs/superpowers/specs/2026-09-28-v1-completion-v2-groundwater-design.md`.
+Every claim below was pre-registered (`docs/predictions_groundwater.md`,
+`docs/predictions_v2.md`) and committed and pushed before its runs; the pre-registration
+checks report 0 violations (25 and 50 runs). Read E7–E10 before quoting any number.
+
+**Full protocol (five seeds).** `docs/predictions.md` run as written. Recorded:
+6 of 15 checks confirmed (`results/adjudication_v1_full.json`). With each quantum run scored on its trained model's final error (E7): 4 of 15 (`results/adjudication_v1_full_corrected.json`), namely PR-5, PR-8 (Poisson), PR-10 and PR-12. With one copy the design does not beat random frequencies: on heat the designed circuit is better on every seed but by 1.46×, under the 1.5× bar, and on Poisson the random-frequency circuit is 2.5× more accurate (0.67 against 1.67).
+
+**Circuit copies on Poisson, held-out seeds 10–14.** Eight copies of the SMCD circuit
+(91 parameters, learning rate 1e-2), selected on tuning seeds 0–2. Median rel-L2 0.0037,
+every seed below 0.02. Of the eight re-tested claims, five are confirmed (R-2, R-6, R-7,
+R-8, R-12), R-1 is inconclusive, R-3 and R-11 are refuted (`results/adjudication_v2.json`).
+- R-6: 236× better than the same circuit with random frequencies, all five seeds.
+- R-12: encoder drift 0.10.
+- R-3 refuted: the frequency-matched classical model (83 parameters) is 3.3× more
+  accurate (median 0.0011 vs 0.0037).
+- R-1 inconclusive and R-2 confirmed, but both baselines were unstable at their selected
+  learning rate on these seeds (E10).
+- R-7 and R-8 are confirmed by the pre-registered checks but do not mean what their names
+  say (E8, E9).
+
+**Groundwater with the one-copy models (seeds 10–14).** 1 of 5 confirmed
+(`results/adjudication_groundwater_v1.json`): only G-4, which E9 shows is uninformative.
+The one-copy circuit's water table peaks near 4 m instead of 8.5 m (median rel-L2 0.53).
+These runs did not record the gradient-variance instrument, so E7 does not affect them.
+
+**Groundwater with circuit copies (seeds 10–14).** 5 of 5 confirmed
+(`results/adjudication_groundwater_v2.json`): median error 0.09% (every seed below
+0.5%), 18.2× better than an MLP of the same size and 9.9× better than the random-frequency
+circuit on every paired seed, and a waterlogged length of 714 m against the exact 713 m.
+G-4 (99.4% inside Ω) is uninformative (E9). The frequency-matched model's 22.9% on this
+problem reflects its step size (E10).
+
+**Why the design matters, mode by mode** (post hoc, exact sine projections;
+`results/report/mode_errors.json`, each groundwater run's `prediction.npz`). The random
+scalings actually drawn reach only 6.3–8.1 rad/unit against SMCD's 40π. On Poisson the
+random circuit leaves 96–98% of its 15π error on every seed (designed: a median 0.003%).
+On groundwater, for the solution's modes from 3π up, the random circuit's remaining error
+is a median 0.90 of each mode's amplitude (designed: 0.004). The random circuits' trained
+encoders compress the input (scale 0.16–0.58), so the reach shrinks further.
+
+**Why copies matter** (exact per-mode errors from the trained checkpoints). One copy cuts
+its 15π error to a median 33% of its start by step 1,000 (MLP trained the same way: 67%),
+but its π error ends at 1.9–2.0× its start on all five seeds; its loss stalls near
+3.3×10⁴ on four seeds (higher on the fifth, which never learns the fast wave). Eight
+copies end with the π error at a median 0.4% of its start and the 15π error near zero.
+
+**Readout shot noise** (`results/report/readout_noise.json`). Reading the trained
+eight-copy groundwater model out with 10⁴ shots per circuit and point adds a median
+5.3 mm RMS to the water table and ±1.2 m to the waterlogged length (10⁵ shots: 1.7 mm,
+0.4 m). Training on hardware (shot-noisy derivatives) was not simulated.
+
+## Post-submission errata (2026-09-30)
+
+**E7 — Every recorded final error of a quantum run in the core matrix and sweeps is
+wrong.** `qapinn.xai.gradvar.gradient_variance` re-initialised the quantum parameters
+in place to measure gradient variance and did not restore them. The training loop runs it
+at the final checkpoint, after saving that checkpoint and before computing
+`metrics.json`'s `rel_l2`, `l_inf` and `residual_norm`, so those values belong to a
+trained encoder and head around circuit angles at their last random draw. Affected: the
+160 quantum runs whose instrument list included `gradvar` (every quantum run of
+`core_matrix`, `core_matrix_full`, the coverage and depth sweeps and the smoke matrix),
+and their final-step `probes` and `landscape` records, which ran after it. Unaffected:
+the checkpoints, every non-final instrument record, the final `ntk`, `specerr`,
+`attribution`, `fisher` and `drift` records (they run first), every classical run, and
+every lab, v2 and groundwater run (none recorded `gradvar`). The gradient-variance values
+themselves (PR-10) are measured as designed.
+
+Confirmed run by run: loading each final checkpoint, repeating the instrument's
+re-initialisation on the run's own device and measuring reproduces the recorded `rel_l2`
+to 10 significant digits (all 160 runs). Example, heat seed 0: `q_serial` trained
+0.3415, recorded 0.4286; `q_random` trained 0.4653, recorded 7.595.
+
+The instrument now restores the parameters (tests check that no instrument changes a
+model). `results/final_metrics_corrected.json` holds each affected run's trained values
+(`scripts/recompute_final_metrics.py`), and `adjudicate_predictions.py --corrected`
+scores the protocols on them, writing `results/adjudication_corrected.json` and
+`results/adjudication_v1_full_corrected.json`; the original records are unchanged.
+Verdicts that change when scored on the trained models:
+
+| Record | Check | Recorded | Trained models |
+|---|---|---|---|
+| full protocol (5 seeds) | PR-4, heat | CONFIRMED (no family beats `c_mlp` by >5%) | REFUTED: `q_parallel` +18.2%, `q_octave` +12.3% |
+| full protocol | PR-6, heat | CONFIRMED, 6.52× | REFUTED, 1.46× (`q_serial` 0.343, `q_random` 0.502; every seed favours the design) |
+| full protocol | PR-6, Poisson | INCONCLUSIVE, 1.84× | REFUTED, 0.40× (`q_serial` 1.669, `q_random` 0.675) |
+| submitted (2 seeds) | PR-6, Poisson | INCONCLUSIVE, 1.52× | REFUTED, 0.55× (`q_serial` 1.633, `q_random` 0.901) |
+
+Confirmed checks: 6 of 15 becomes 4 of 15 at the full protocol; the submitted record
+stays at 3 of 15. Other numbers move without changing a verdict: `q_serial` on Poisson is
+1.669 (full) and 1.633 (submitted) instead of 1.676 and 1.702; the submitted heat
+design-vs-random ratio is 1.66× instead of 12.2× (still INCONCLUSIVE at two seeds); at
+the full protocol the coverage sweep's ρ is +0.84 on Poisson and −0.94 on Helmholtz
+k=10 (still REFUTED); and on heat five families now beat `c_mlp` by more than 5% in the
+submitted record (`q_serial` +27.5%, `q_parallel` +46.3%, `q_octave` +42.9%).
+
+Numbers for quantum families above are recorded values and are affected: F2 (`q_serial`
+1.702 on Poisson), F5 (the k-ratios), F6 (the heat benefits), E4 (the coverage-sweep
+errors), E5 and E6.
+
+**E8 — R-7 (v2): the eight-copy circuit's NTK "gap" of 15.2 is a floating-point
+artifact.** The check fits a power law to the sorted NTK eigenvalues at indices 1–81
+("inside Ω") and 82–128 ("outside"). The eight-copy circuit has 91 parameters, and only
+about 47 of its eigenvalues exceed 10⁻¹⁰ of the largest; past index 70 they sit at
+10⁻¹⁷–10⁻¹⁸ relative, which is rounding noise, so the "outside" fit measures the noise
+floor. The same computation on the MLP of the same runs gives gaps of 12–62 on four of
+five seeds. The verdict is what the pre-registered check returns, but it is not evidence
+that the kernel is flatter at the designed frequencies.
+
+**E9 — PR-8, R-8 and G-4: "the improvement lies inside Ω" does not discriminate between
+models.** Ω spans |ω| ≤ 40π, which contains the whole band where these solutions and
+their errors live (98.5–98.6% of any model's error mass on groundwater, although Ω's bins
+are only 4% of the axis). On groundwater the random-frequency circuit's gain over the MLP
+is 98.8–99.5% inside Ω and a same-size MLP's is 98.4–99.7%. The check confirms that the
+design card describes the model, not that the design caused the gain; the mode-by-mode
+comparison with random frequencies (above) is the test of the design.
+
+**E10 — Baselines at their selected learning rates.** The lab selected 1e-2 for the MLP
+and the Fourier-feature network on tuning seeds 0–2. On the held-out seeds the
+Fourier-feature network diverged (rel-L2 0.87–5.98, median 5.0; lab 0.04–0.56), and the
+MLP diverged on three of five seeds (3.58, 3.25, 1.24; the others 0.003 and 0.012). R-2's
+1,360× and R-1's inconclusive verdict therefore compare against unstable baselines. The
+frequency-matched model (learning rate 5e-4, cosine-decayed) moved its output offset to
+about 4.7 in 20,000 Adam steps on every groundwater seed checked, while the mound needs
+about 32; its 22.9% error there measures the step size, not what fixed features can do.
+
+**E11 — Run records.** The 206 completed runs behind the full-protocol, v2, lab and
+groundwater verdicts were not committed until 2026-09-30 (`fef155a`). A fresh clone now
+regenerates every verdict file byte for byte, and CI checks them.

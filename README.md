@@ -29,7 +29,25 @@ flowchart LR
 
 ## What we found
 
-Twelve predictions, each with a numeric falsifier, were committed to git before the first
+**Current results** (branch `v2`; [`paper/main.pdf`](paper/main.pdf), details and every
+caveat in [`FINDINGS.md`](FINDINGS.md), "After the submission"). All pre-registered and
+tested on held-out seeds 10–14:
+
+- With eight copies of the SMCD circuit mixed by a linear head, designed frequencies beat
+  the same circuit with random frequencies by **236× on Poisson** and **9.9× on a
+  groundwater problem**, on every seed. Measured mode by mode, the random frequencies
+  cannot reach the solution's modes and leave them unlearned.
+- On waterlogging of farmland between two rivers fed by leaking canals, the eight-copy
+  circuit reaches **0.09% error**, 18× better than an MLP of the same size, and places the
+  waterlogged stretch at 714 m against the exact 713 m.
+- Not supported: on Poisson a classical model given the same frequencies as fixed features
+  is 3.3× more accurate than the eight-copy circuit, and the single circuit of the
+  original study loses to the classical baselines.
+- A bug in the gradient-variance instrument made every recorded final error of the
+  original study's quantum runs wrong; the corrected record is in
+  [`results/final_metrics_corrected.json`](results/final_metrics_corrected.json) (FINDINGS.md, E7).
+
+**The original study** (the submission judged at WISER 2026). Twelve predictions, each with a numeric falsifier, were committed to git before the first
 experiment ran ([`docs/predictions.md`](docs/predictions.md)). A script issues every
 verdict from the committed results ([`scripts/adjudicate_predictions.py`](scripts/adjudicate_predictions.py)),
 and CI checks them against the committed record, [`results/adjudication.json`](results/adjudication.json).
@@ -41,15 +59,17 @@ also worked end to end.
 
 | Question | Verdict | Evidence |
 |---|---|---|
-| Does the SMCD circuit beat a same-size random circuit? (PR-6) | Inconclusive | Heat: 12.2× lower error, both seeds agree, but 2 seeds cannot reach the pre-registered significance bar |
+| Does the SMCD circuit beat a same-size random circuit? (PR-6) | Not with one circuit | Recorded: heat 12.2×, inconclusive at 2 seeds. Trained models (E7): heat 1.66×, and on Poisson the random circuit is more accurate. With eight copies: 236× and 9.9× (above) |
 | Does the improvement land on the designed frequencies? (PR-8) | Confirmed on Poisson | 99.9% of the per-frequency gain lies inside Ω; on Helmholtz k=10 there is no gain at any frequency |
 | Does the trained circuit keep its designed frequencies? (PR-12) | Confirmed | Encoder drift 0.13, below the 0.2 limit |
-| Does the hybrid beat classical baselines on Poisson? (PR-1–3) | Refuted | rel-L2: `q_serial` 1.70, `c_mlp` 0.88, `c_ff` 0.12, `c_rff_matched` 0.40 |
+| Does the hybrid beat classical baselines on Poisson? (PR-1–3) | Refuted | rel-L2: `q_serial` 1.63 (trained; 1.70 recorded), `c_mlp` 0.88, `c_ff` 0.12, `c_rff_matched` 0.40 |
 | Does higher SMCD coverage mean lower error? (PR-9) | Refuted | Poisson ρ = −0.82 (only 9 distinct measurements, erratum E4), Helmholtz k=10 ρ = +0.28 |
-| Is a smoothing PDE (heat) a no-go for quantum? (PR-4) | Refuted as stated | 3 of 4 quantum families do worse than `c_mlp`, as predicted, but `q_serial` gains 7.7% |
+| Is a smoothing PDE (heat) a no-go for quantum? (PR-4) | Refuted | Trained models (E7): three of four quantum families beat `c_mlp` by more than 5% (`q_serial` +28%, `q_parallel` +46%, `q_octave` +43%) |
 
 All 15 checks, with confidence levels and caveats: [`FINDINGS.md`](FINDINGS.md). Its
-post-submission errata correct two numbers and add four caveats; no verdict changed.
+errata E1–E6 correct two numbers and add four caveats. E7 corrects every quantum run's
+final error, which changes one verdict in this record and three at the full five-seed
+protocol (6 of 15 confirmed becomes 4 of 15).
 
 ![Coverage vs. error per problem, Spearman rho in the legend](paper/figures/coverage_vs_error.png)
 
@@ -73,6 +93,7 @@ uv run python scripts/adjudicate_predictions.py    # all 15 verdicts, as JSON
 |---|---|---|
 | `tasks.py test [--slow]` | Test suite (`--slow` adds 5 longer tests, including the 42-run smoke matrix) | ~5 min |
 | `tasks.py figures [--strict]` | Every figure in `paper/figures/` from `results/runs/`; `scripts/compare_figures.py` checks them against the committed images | ~30 s |
+| `tasks.py report` | Every report figure, data file and table in `results/report/` and the paper's generated tables, from committed records | ~1 min |
 | `tasks.py repro-quick` | All 6 problems × 7 model families at reduced size, CPU only | ~9 min |
 | `tasks.py repro-all` | Every experiment sweep (skips finished runs), then figures, adjudication and the pre-registration check | ~1 min from committed results; 67 h to retrain all 197 runs |
 | `tasks.py run --pde poisson --model q_serial --smoke` | One training run | <1 min |

@@ -55,7 +55,7 @@ jobs:
           uv run --frozen python scripts/index_runs.py
           git status --porcelain
           test -z "$(git status --porcelain -- . ':!paper/figures')"
-      - name: Full-protocol, circuit-copy and groundwater verdicts regenerate exactly
+      - name: Full-protocol, circuit-copy, groundwater and corrected verdicts regenerate exactly
         # The verdicts the paper reports beyond the submitted matrix: each script rewrites
         # its committed record from the committed runs, so any drift shows up as a diff.
         run: |
@@ -64,6 +64,8 @@ jobs:
           uv run --frozen python scripts/adjudicate_groundwater.py --models v1 --write > /dev/null
           uv run --frozen python scripts/adjudicate_groundwater.py --models v2 --write > /dev/null
           uv run --frozen python scripts/select_v2_config.py --write > /dev/null
+          uv run --frozen python scripts/adjudicate_predictions.py --corrected --write > /dev/null
+          uv run --frozen python scripts/adjudicate_predictions.py --protocol full --corrected --write > /dev/null
           uv run --frozen python scripts/verify_preregistration.py --v2 > /dev/null
           uv run --frozen python scripts/verify_preregistration.py --groundwater > /dev/null
           git status --porcelain

@@ -45,7 +45,12 @@ numbers: FINDINGS.md, "Post-submission errata (2026-09-30)" and "After the submi
   affected runs' final checkpoints into `results/final_metrics_corrected.json`;
   `adjudicate_predictions.py --corrected` writes `results/adjudication_corrected.json` and
   `results/adjudication_v1_full_corrected.json` next to the original records, which are
-  unchanged. Recomputing all 160 affected runs was still in progress on 2026-09-30; the heat runs already show the one-copy design-vs-random ratio is 1.46x on trained values (designed better on every seed, below the 1.5x bar) and two hybrid families beating the MLP by 12-18%, which the smoothing-operator prediction ruled out.
+  unchanged. All 160 affected runs reproduce their recorded value from the checkpoint
+  exactly. At the full protocol 6 of 15 checks were confirmed and 4 of 15 are on the
+  trained models: the heat design-vs-random ratio is 1.46x (under the 1.5x bar), on
+  Poisson the random-frequency circuit is more accurate than the one-copy designed
+  circuit, and two hybrid families beat the MLP on heat, which the smoothing-operator
+  prediction ruled out. The submitted record stays at 3 of 15.
 - **Run records not committed.** The 206 runs behind the full-protocol, v2, lab and
   groundwater verdicts were on disk only; they are now in `results/runs/` (checkpoints
   excepted, and twelve design cards of 3–843 MB that `smcd()` regenerates from each
