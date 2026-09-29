@@ -21,6 +21,7 @@ from report.common import (
     QUANTUM,
     core_runs,
     family_legend,
+    gradvar_affected,
     save,
     select,
     style,
@@ -104,7 +105,10 @@ def instrument_evolution(runs, problems=("poisson", "heat", "helmholtz_k4")) -> 
 
 
 def landscapes_and_sharpness(runs, problem="poisson") -> None:
-    fams = [f for f in FAMILIES if _seed0(runs, problem, f) is not None]
+    # A quantum run's final landscape was recorded after the gradient-variance instrument
+    # had re-initialised its circuit, so it is not the landscape around the trained point.
+    fams = [f for f in FAMILIES if _seed0(runs, problem, f) is not None
+            and not gradvar_affected(_seed0(runs, problem, f).run_id)]
     fig, axes = plt.subplots(1, len(fams), figsize=(2.2 * len(fams), 2.6))
     sharp = {}
     for ax, fam in zip(np.atleast_1d(axes), fams):
@@ -127,7 +131,8 @@ def landscapes_and_sharpness(runs, problem="poisson") -> None:
         hyy = raw[c + 1, c] - 2 * raw[c, c] + raw[c - 1, c]
         sharp[fam] = float((hxx + hyy) / 2 / max(raw[c, c], 1e-30))
     fig.suptitle(f"{PROBLEM_LABELS[problem]}: loss landscape around the trained point (log loss, star = trained"
-                 " parameters, 2 random directions; darker = lower loss)", fontsize=9, color=MUTED)
+                 " parameters, 2 random directions; darker = lower loss)\nclassical families only: the quantum"
+                 " runs' final landscapes were recorded on a re-initialised circuit", fontsize=9, color=MUTED)
     fig.tight_layout()
     save(fig, f"xai_landscapes_{problem}")
 

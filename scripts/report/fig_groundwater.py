@@ -165,7 +165,11 @@ def model_profiles(model_set: str = "v1") -> None:
     exact = pde.head_m(X)
     fig, (ax, axe) = plt.subplots(2, 1, figsize=(8, 5.6), sharex=True, gridspec_kw={"height_ratios": [3, 2]})
     ax.plot(X, exact, color="#1f1f1f", linewidth=2.6, label="exact")
-    order = ["c_mlp", spec["matched_mlp"], spec["rff"], spec["q_random"], spec["q"]]
+    # The frequency-matched classical model is left out: it was trained at the step size
+    # selected for it on Poisson, at which its output offset cannot reach the height of the
+    # groundwater mound within the budget (scripts/report/paper_tables.py), so its profile
+    # shows the step size rather than the model.
+    order = ["c_mlp", spec["matched_mlp"], spec["q_random"], spec["q"]]
     circuit = "SMCD circuit (8 copies)" if model_set == "v2" else "SMCD circuit (1 copy)"
     names = {"c_mlp_matched": "MLP, same size as circuit", "q_serial": circuit,
              "q_random": "same circuit, random frequencies"}
@@ -177,7 +181,11 @@ def model_profiles(model_set: str = "v1") -> None:
         for d in dirs:
             with np.load(d / "prediction.npz") as p:
                 idx = np.argsort(p["x"])
-                preds.append(np.interp(X, p["x"][idx] * 2000.0, p["u"][idx]))
+                # The evaluation grid stops one step short of x = 1; the hard boundary
+                # ansatz makes every model equal the downstream river level there exactly.
+                xs = np.append(p["x"][idx], 1.0) * 2000.0
+                us = np.append(p["u"][idx], pde.params["head_right"])
+                preds.append(np.interp(X, xs, us))
         base = name.removesuffix("_v2")
         fam = base if base in COLORS else ("c_mlp" if base.startswith("c_mlp") else base)
         label = names.get(base, LABELS.get(base, name))

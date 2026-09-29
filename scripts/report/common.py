@@ -63,6 +63,25 @@ PROBLEM_LABELS = {
 INK, MUTED, GRID = "#1f1f1f", "#6b6b6b", "#e6e6e6"
 
 
+CORRECTED_METRICS = REPO_ROOT / "results" / "final_metrics_corrected.json"
+
+
+def _corrected() -> dict:
+    """results/final_metrics_corrected.json: the trained model's final metrics for the
+    quantum runs whose metrics.json was measured after the gradient-variance instrument had
+    re-initialised the circuit (scripts/recompute_final_metrics.py)."""
+    if not hasattr(_corrected, "cache"):
+        _corrected.cache = (json.loads(CORRECTED_METRICS.read_text(encoding="utf-8"))
+                            if CORRECTED_METRICS.is_file() else {})
+    return _corrected.cache
+
+
+def gradvar_affected(run_id: str) -> bool:
+    """True for a run whose final-step metrics, probes and landscape were recorded on the
+    re-initialised circuit."""
+    return run_id in _corrected()
+
+
 @dataclass(frozen=True)
 class Run:
     run_id: str
@@ -77,7 +96,13 @@ class Run:
 
     @property
     def metrics(self) -> dict:
-        return json.loads((self.dir / "metrics.json").read_text(encoding="utf-8"))
+        """metrics.json, with the trained model's final rel_l2, l_inf and residual_norm
+        where the recorded ones are known to be wrong (see _corrected)."""
+        metrics = json.loads((self.dir / "metrics.json").read_text(encoding="utf-8"))
+        fix = _corrected().get(self.run_id)
+        if fix:
+            metrics.update({k: fix[k] for k in ("rel_l2", "l_inf", "residual_norm")})
+        return metrics
 
     @property
     def config(self) -> dict:

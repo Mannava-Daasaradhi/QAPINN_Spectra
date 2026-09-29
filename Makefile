@@ -2,7 +2,7 @@
 # this exists so the reproducibility contract in project.md §11 reads naturally on Linux).
 # No logic is duplicated -- every target just delegates to tasks.py.
 
-.PHONY: test lint smoke repro-quick repro-all run sweep figures paper slides clean
+.PHONY: test lint smoke repro-quick repro-all run sweep figures report paper slides clean
 
 test:
 	uv run python tasks.py test
@@ -27,6 +27,9 @@ sweep:
 
 figures:
 	uv run python tasks.py figures
+
+report:
+	uv run python tasks.py report
 
 paper:
 	uv run python tasks.py paper

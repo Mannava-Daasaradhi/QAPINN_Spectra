@@ -19,11 +19,15 @@ GROUNDWATER = {
     "G-4": "Gain over the MLP lies inside $\\Omega$ ($\\ge70\\%$)",
     "G-5": "Waterlogged length within 5\\% of the exact 713\\,m",
 }
+# The frequency-matched classical model (c_rff_matched_v2) is not tabulated: it was trained
+# at the step size selected for it on Poisson (5e-4, cosine-decayed), at which Adam moves
+# its output offset by at most about 5 in 20,000 steps, while the groundwater mound needs
+# about 32 (checked from its checkpoints, 2026-09-30). Its 22.9% error measures that step
+# size, not what fixed features can do here; the record stays in the adjudication file.
 MODELS = (  # (adjudication family, label, parameters)
     ("q_serial_v2", "SMCD circuit, 8 copies", "91"),
     ("q_random_v2", "same circuit, random frequencies", "91"),
     ("c_mlp_matched_v2", "MLP, same size", "91"),
-    ("c_rff_matched_v2", "frequency-matched classical, same size", "83"),
     ("c_mlp", "MLP, large", "8{,}513"),
 )
 
@@ -57,7 +61,7 @@ def groundwater_tables() -> None:
         "  Model & parameters & median error & waterlogged (m) \\\\\n  \\midrule\n" + rows +
         "\n  \\bottomrule\n  \\end{tabular}\n"
         "  \\caption{Groundwater, held-out seeds 10--14: the pre-registered claims for the SMCD\n"
-        "    circuit with eight copies (top) and every model's median relative $L^2$ error and\n"
+        "    circuit with eight copies (top) and the models' median relative $L^2$ error and\n"
         f"    waterlogged length (bottom). Exact waterlogged length: {rec['exact_waterlogged_m']:.0f}\\,m.}}\n"
         "  \\label{tab:gw}\n\\end{table}\n")
     (SECTIONS / "groundwater_tables.tex").write_text(

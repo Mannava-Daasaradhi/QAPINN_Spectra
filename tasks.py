@@ -324,6 +324,23 @@ def cmd_figures(args: argparse.Namespace) -> int:
     return 1 if result["errors"] or (args.strict and result["skipped"]) else 0
 
 
+def cmd_report(args: argparse.Namespace) -> int:
+    """Redraw the report figures (results/report/figures/), their data files
+    (results/report/*.json), the paper's groundwater table and the WISER report's numbers,
+    all from committed records. Order matters: the numbers read the data files the
+    figure scripts write."""
+    import importlib
+
+    scripts_dir = os.path.join(REPO_ROOT, "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    for name in ("fig_groundwater", "fig_validation", "fig_headline", "fig_accuracy", "fig_xai",
+                 "fig_mechanism", "report_numbers"):
+        importlib.import_module(f"report.{name}").main()
+    importlib.import_module("report.paper_tables").groundwater_tables()
+    return 0
+
+
 def cmd_paper(args: argparse.Namespace) -> int:
     import shutil
     import subprocess
@@ -517,6 +534,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--strict", action="store_true", help="fail if any figure is skipped or errors (the real T5.1 DoD check)"
     )
     p.set_defaults(func=cmd_figures)
+
+    p = sub.add_parser("report", help="Regenerate the report figures, data files and tables from results/")
+    p.set_defaults(func=cmd_report)
 
     p = sub.add_parser("paper", help="Build paper/main.pdf")
     p.set_defaults(func=cmd_paper)
