@@ -1,5 +1,69 @@
 # Changelog
 
+## Unreleased — branch `v2` (2026-09-28 to 2026-09-30)
+
+The pre-registered protocol finished at five seeds, an improved quantum model (circuit
+copies) re-tested on fresh seeds, an applied problem (groundwater under canal-irrigated
+farmland), and a bug that corrupted every quantum run's recorded final error. Design:
+`docs/superpowers/specs/2026-09-28-v1-completion-v2-groundwater-design.md`. Details and
+numbers: FINDINGS.md, "Post-submission errata (2026-09-30)" and "After the submission".
+
+### Added
+
+- **Full protocol.** `configs/exp/core_matrix_full.yaml`, `coverage_sweep_full.yaml` and
+  `depth_sweep_full.yaml` run `docs/predictions.md` as written (five seeds, full budget,
+  two qubit counts); `adjudicate_predictions.py --protocol full` writes
+  `results/adjudication_v1_full.json`.
+- **Circuit copies** (`n_replicas` in `SerialHybrid`): K copies of the SMCD circuit with
+  their own angles, mixed by a linear head. Selected on tuning seeds 0–2 by a rule
+  committed before the lab ran (`scripts/select_v2_config.py`,
+  `results/lab_selection.json`): eight copies, learning rate 1e-2.
+- **Groundwater problem** (`configs/pde/groundwater.yaml`, `src/qapinn/pdes/groundwater.py`):
+  steady Dupuit flow between two rivers under six leaking canals, closed-form solution,
+  waterlogged length as the practical answer. Pre-registered for the one-copy models
+  (`docs/predictions_groundwater.md`) and for circuit copies (`docs/predictions_v2.md`),
+  both committed and pushed before their runs; `scripts/adjudicate_groundwater.py`.
+- **Re-test on fresh seeds 10–14** of the eight-copy model on Poisson
+  (`adjudicate_predictions.py --protocol v2`) and groundwater.
+- **Exact per-mode errors** (`scripts/export_mode_errors.py` →
+  `results/report/mode_errors.json`) and mechanism figures (`scripts/report/fig_mechanism.py`);
+  readout shot noise of the trained groundwater model (`scripts/export_readout_noise.py`
+  → `results/report/readout_noise.json`).
+- `tasks.py report` / `make report`: every report figure, data file and table from
+  committed records.
+- The WISER report (`paper/wiser_report/`) and a rewritten `paper/main.tex` (20 pages).
+
+### Fixed
+
+- **The gradient-variance instrument left the circuit re-initialised**
+  (`src/qapinn/xai/gradvar.py`). It runs at the final checkpoint, after the checkpoint is
+  saved and before the final metrics are computed, so every quantum run that recorded it
+  (the core matrix, coverage and depth sweeps) has `metrics.json` values measured with the
+  circuit angles at a random draw. Confirmed by reproducing each recorded value from the
+  saved checkpoint. The instrument now restores the parameters, and a test checks that no
+  instrument changes a model. `scripts/recompute_final_metrics.py` re-evaluates the
+  affected runs' final checkpoints into `results/final_metrics_corrected.json`;
+  `adjudicate_predictions.py --corrected` writes `results/adjudication_corrected.json` and
+  `results/adjudication_v1_full_corrected.json` next to the original records, which are
+  unchanged. Recomputing all 160 affected runs was still in progress on 2026-09-30; the heat runs already show the one-copy design-vs-random ratio is 1.46x on trained values (designed better on every seed, below the 1.5x bar) and two hybrid families beating the MLP by 12-18%, which the smoothing-operator prediction ruled out.
+- **Run records not committed.** The 206 runs behind the full-protocol, v2, lab and
+  groundwater verdicts were on disk only; they are now in `results/runs/` (checkpoints
+  excepted, and twelve design cards of 3–843 MB that `smcd()` regenerates from each
+  config). A fresh clone regenerates every verdict file byte for byte.
+- `results/runs_index.csv` was stale on this branch (the full-protocol config relabels
+  the core runs).
+
+### Changed
+
+- CI also regenerates the full-protocol, v2, groundwater, lab-selection and corrected
+  records and runs the v2 and groundwater pre-registration checks.
+- The paper and the WISER report no longer rest any claim on (FINDINGS.md E7–E10):
+  the NTK decay-exponent gap of the eight-copy circuit (a floating-point artifact), the
+  share of the improvement inside Ω as evidence for the design (every model scores
+  98–100%), the one-copy heat comparisons (corrupted final metrics), the comparison with
+  the Fourier-feature network (diverged at its selected learning rate on the held-out
+  seeds), and the frequency-matched model on groundwater (limited by its step size).
+
 ## 1.1.1 — 2026-09-27
 
 Fixes found by the first CI runs on GitHub's Linux runners, a corrected abstract, and a

@@ -122,13 +122,47 @@ python scripts/verify_preregistration.py
 
 Actual result: `"n_checked": 181`, `"violations": []`, exit 0.
 
+### 4a. The full protocol, circuit copies, groundwater and the corrected record
+
+Each command reads only committed records and rewrites its committed file with `--write`;
+CI requires every one to regenerate byte for byte.
+
+```
+python scripts/adjudicate_predictions.py --protocol full --write   # results/adjudication_v1_full.json
+python scripts/adjudicate_predictions.py --protocol v2 --write     # results/adjudication_v2.json
+python scripts/adjudicate_groundwater.py --models v1 --write       # results/adjudication_groundwater_v1.json
+python scripts/adjudicate_groundwater.py --models v2 --write       # results/adjudication_groundwater_v2.json
+python scripts/select_v2_config.py --write                         # results/lab_selection.json
+python scripts/verify_preregistration.py --v2                      # 50 runs, 0 violations
+python scripts/verify_preregistration.py --groundwater             # 25 runs, 0 violations
+python scripts/adjudicate_predictions.py --corrected --write       # results/adjudication_corrected.json
+python scripts/adjudicate_predictions.py --protocol full --corrected --write
+python tasks.py report                                             # report figures, data files, tables
+```
+
+`--corrected` scores the quantum runs of the core matrix and sweeps on their trained
+model's final error, from `results/final_metrics_corrected.json`, instead of the value
+in their `metrics.json`, which was measured after the gradient-variance instrument had
+re-initialised the circuit (FINDINGS.md, E7). Three records are derived from trained
+checkpoints, which are not committed, so they need the machine that trained the runs (or
+retrained runs):
+
+```
+python scripts/recompute_final_metrics.py --verify --write   # results/final_metrics_corrected.json
+python scripts/export_mode_errors.py                         # results/report/mode_errors.json
+python scripts/export_readout_noise.py                       # results/report/readout_noise.json
+```
+
+`--verify` first repeats the old instrument's re-initialisation on each run's own device
+and checks that it reproduces the recorded value, which confirms the cause run by run.
+
 ## 5. Build the paper
 
 ```
 python tasks.py paper
 ```
 
-Wraps `tectonic main.tex` inside `paper/`. Actual result, this session: 15-page PDF,
+Wraps `tectonic main.tex` inside `paper/`. Actual result (2026-09-30): 20-page PDF,
 clean build (only cosmetic `Overfull \hbox`/`Underfull \hbox` LaTeX line-breaking
 warnings, no errors).
 
