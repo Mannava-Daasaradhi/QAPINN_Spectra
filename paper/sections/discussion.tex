@@ -48,5 +48,9 @@ short as a re-uploading model can be: one qubit, four encoding layers and five t
 rotations per copy, with no entangling gates, which keeps them within the coherence times
 of current devices. Eight copies can run as eight independent single-qubit circuits, on
 separate qubits in parallel or one after another. The main cost on hardware is shot
-noise in the estimated expectation values and their derivatives, which the noise
-surrogates in the implementation are built to study.
+noise. For reading a trained model out it is modest and can be computed exactly from the
+trained weights: with $10^4$ shots per circuit and point, the eight-copy groundwater
+model's water table varies by about 5\,mm (root mean square over the field, median of the
+five seeds), comparable to its own error, and the waterlogged length by about 1\,m;
+$10^5$ shots bring these to 2\,mm and 0.4\,m. Training on hardware would also estimate
+the derivatives in the residual from shots, which this paper does not simulate.

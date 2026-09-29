@@ -144,12 +144,9 @@ splits additively over the partition:
   + \sum_{k\in q} \partial_{\theta_k}f(x)\partial_{\theta_k}f(x')
   = \Theta_{\mathrm{cl}}(x,x') + \Theta_q(x,x').
 \]
-There is no third term: a cross term would only arise from a fundamentally different
-quantity, such as a covariance between two \emph{separately} defined kernels or the square
-of a sum of outputs --- not from the NTK of a single model with disjoint parameter groups,
-which this project's ansatz is. The identity is also checked numerically on random
-synthetic Jacobians of matched and mismatched sizes; \texttt{src/qapinn/xai/ntk.py}
-implements it. $\blacksquare$
+A cross term would need two separately defined kernels; the identity is also checked
+numerically on random Jacobians, and \texttt{src/qapinn/xai/ntk.py} implements it.
+$\blacksquare$
 
 The decomposition is what lets the NTK instrument attribute kernel mass to the classical
 and the quantum parameters separately. The quantum block's tangent features
