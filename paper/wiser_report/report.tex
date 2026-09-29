@@ -225,7 +225,7 @@ Our model & SMCD circuit, 8 copies (91 parameters) \\
 Baselines & the same circuit with random frequencies (91); an MLP of the same size (91);
   a large MLP (8{,}513) \\
 Training & 20{,}000 Adam + 2{,}000 L-BFGS steps, exact boundary conditions, every model
-  at the learning rate tuning chose for it \\
+  at the learning rate tuning chose for its family \\
 Rule & a prediction is confirmed only if its pre-set threshold is met and, for
   comparisons, all five seeds agree \\
 \bottomrule
@@ -239,8 +239,8 @@ scored against predictions that were on GitHub before those runs started.
 \newpart
 \section{Application: waterlogged farmland}
 Two rivers 2\,km apart bound an aquifer under farmland irrigated by six leaking canals.
-Where the water table rises within 1.5\,m of the surface, crop roots drown. The canal
-spacing tells SMCD the frequencies the solution needs before any training.
+Where the water table rises within 1.5\,m of the surface, crop roots drown. SMCD reads
+the frequencies the solution needs from the equation before any training.
 \begin{center}
   \includegraphics[width=0.9\linewidth]{groundwater_profile}
 \end{center}
