@@ -35,7 +35,7 @@ CLAIMS = {
         "PR-6 (heat)": "Error $\\ge1.5\\times$ below the random-frequency circuit's",
     },
     "Helmholtz": {
-        "PR-5": "Error ratio to the MLP improves over $k=4,10,20$",
+        "PR-5": "MLP error / circuit error rises over $k=4,10,20$",
         "PR-7 (helmholtz_k10)": "NTK flatter inside $\\Omega$ than outside, $k=10$",
         "PR-8 (helmholtz_k10)": "$\\ge70\\%$ of the gain over the MLP lies inside $\\Omega$, $k=10$",
     },
