@@ -14,7 +14,7 @@ result means for the method.
   \toprule
   Result & Problem, model & Value \\
   \midrule
-  Energy outside the designed frequency set & every designed circuit & $\le4\times10^{-15}$ \\
+  Energy outside the designed frequency set & every 1-D designed circuit & $\le4\times10^{-15}$ \\
   Designed vs.\ random frequencies, error ratio & Poisson, 8 copies & $236\times$ \\
   & groundwater, 8 copies & $9.9\times$ \\
   Error left at $15\pi$, random vs.\ designed & Poisson, 8 copies & 96\% vs.\ 0.003\% \\
@@ -24,6 +24,8 @@ result means for the method.
   & groundwater, 8 copies & 0.09\% \\
   Accuracy vs.\ an MLP of the same size & groundwater, 8 copies & $18\times$ \\
   Waterlogged length (exact 713\,m) & groundwater, 8 copies & 714\,m \\
+  Pre-registered checks confirmed & all problems, 1 copy & 5 of 20 \\
+  & all problems, 8 copies & 10 of 13 \\
   \bottomrule
   \end{tabular}
   \caption{The main results. Every comparison between two models holds on all five
@@ -65,10 +67,12 @@ reach 6.3 to 8.1. The Poisson solution's fast wave sits at $15\pi\approx47$, and
 groundwater solution's second mode, at $3\pi\approx9.4$, lies beyond that reach. SMCD's
 scalings $\pi\cdot\{1,3,9,27\}$ reach $40\pi\approx126$.
 
-\emph{What this means.} This is the central claim of the method, and it holds on both
-problems where it was tested at full strength: choosing the encoding from the PDE's symbol
-is worth a factor of 10 to 236 in accuracy over the same circuit with an arbitrary
-encoding, at no cost in parameters.
+\emph{What this means.} This is the central claim of the method, and with eight copies it
+holds on both problems: choosing the encoding from the PDE's symbol is worth a factor of 10
+to 236 in accuracy over the same circuit with an arbitrary encoding, at no cost in
+parameters. With one copy it failed on all three problems where it was tested
+(Section~\ref{sec:allclaims}). The right frequencies help only if the model can also set
+their amplitudes, which is what copies add (Section~\ref{sec:copyresult}).
 
 \begin{figure}[htbp]
   \centering
@@ -129,7 +133,7 @@ about step 1{,}500 the loss stalls near $3.3\times10^4$ while the error keeps mo
 one seed it stalls higher, without having learned the fast wave), and every seed ends
 having given back the slow wave.
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
   \centering
   \includegraphics[width=0.95\linewidth]{../results/report/figures/mechanism_copies.png}
   \caption{Poisson: exact error at the slow and the fast wave over training, relative to
@@ -148,7 +152,7 @@ The trade disappears: with eight copies the $15\pi$ error is down to 1\% of its 
 value by step 1{,}000, and the $\pi$ error, after a brief rise at that point, falls to a
 median 0.4\% of its start, at most about 2\% on any seed (Figure~\ref{fig:copymodes}).
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
   \centering
   \includegraphics[width=0.72\linewidth]{../results/report/figures/headline_copies.png}
   \caption{Model selection on Poisson, tuning seeds 0--2 (two of them for eight copies):
@@ -160,7 +164,9 @@ median 0.4\% of its start, at most about 2\% on any seed (Figure~\ref{fig:copymo
 choosing the model, the eight-copy circuit reaches a median error of 0.0037, with every
 seed below 0.02. It beats the same circuit with random frequencies by $236\times$ on every
 seed (Section~\ref{sec:design}), its encoder drifts by only 0.10, so the design card still
-describes the trained model, and every seed trained stably at the selected learning rate.
+describes the trained model, and every seed trained stably at the selected learning rate. It
+does not beat every model: a classical model given the same frequencies has a $3.3\times$
+lower median error on this problem (Section~\ref{sec:allclaims}).
 
 \subsection{No barren plateau at this scale}
 Gradient variance over random re-initialisations, fitted against qubit count for circuits
@@ -169,3 +175,51 @@ under the pre-registered $\log2=0.69$ bar: no decay with qubit count is detectab
 4 and 6 qubits. SMCD's shallow depths, local observable and small initial angles are
 designed to avoid the plateau, and at this scale they do; larger circuits could not be
 simulated on the available hardware.
+
+\subsection{Every pre-registered claim and its verdict}
+\label{sec:allclaims}
+The claims were registered in two rounds. The first tested one copy of the circuit on
+Poisson, the heat equation and the two-dimensional Helmholtz equation: 12 claims, scored as
+15 checks because three of them apply to two problems. The model was then changed to eight
+copies, and the second round re-tested eight of the checks on Poisson, word for word, on
+held-out seeds. The five groundwater claims of Section~\ref{sec:groundwater}
+were registered for both models. Table~\ref{tab:claims} gives the verdicts. One copy met 4 of
+15 checks here and 1 of 5 on groundwater; eight copies met 5 of 8 and 5 of 5.
+
+\input{sections/claims_table}
+
+The one-copy errors are recomputed from each run's saved checkpoint, because one instrument
+had re-initialised the circuit just before the final error was recorded. Scored on the errors
+as first recorded, 6 of the 15 checks passed; scored on the trained models, 4 do.
+
+\paragraph{What failed with one copy.} On Poisson the single circuit lost to every classical
+model: its median error is 1.67, against 1.08 for the MLP, 0.33 for the frequency-matched
+model and 0.21 for the Fourier-feature network. The design rule also failed its own test. The
+same circuit with random frequencies was $2.5\times$ more accurate on Poisson and $8.9\times$
+more accurate on groundwater; on heat the designed circuit was better on all five seeds, but
+by $1.46\times$, under the $1.5\times$ bar. SMCD predicted that no model would gain more than
+5\% over the MLP on heat, a smoothing operator, and two hybrid models gained 18\% and 12\%.
+Higher coverage did not mean lower error, and the circuit did not leave the lazy-training
+regime earlier than the MLP. On Helmholtz the NTK was steeper inside $\Omega$, not flatter; on
+Poisson a 14-parameter model has too few eigenvalues for that test.
+
+\paragraph{What failed with eight copies.} The circuit did not match the frequency-matched
+model, which has 83 parameters to the circuit's 91 and a $3.3\times$ lower median error
+(0.0011 against 0.0037). The seeds are split, with the circuit ahead on three of the five, so
+neither model is reliably better. The comparison with the large MLP is inconclusive, because
+the MLP failed on three seeds (errors of 1.2 to 3.6) and reached 0.003 and 0.012 on the other
+two. The lazy-training claim failed again.
+
+\paragraph{Confirmed, but weaker than it sounds.} The checks marked $\dagger$ passed by the
+registered rule and still say little about the design. The Fourier-feature network diverged at
+its selected learning rate on the held-out seeds, so $1{,}360\times$ measures a failed
+baseline. The NTK gap of 15.2 is fitted partly to eigenvalues that are only rounding error.
+The share of the gain inside $\Omega$ is close to 100\% for other models too
+(Section~\ref{sec:gwmodels}). On Helmholtz the error ratio rises to 1 only because at $k=10$
+and 20 no model learns anything: every median error is between 0.995 and 1.00, the score of
+predicting zero.
+
+\emph{What this means.} The evidence supports a narrower claim than the one first registered.
+The design rule pays off once the model has several copies of the circuit. Its advantage is
+then over the same circuit with random frequencies and, on groundwater, over MLPs, not over
+every classical method.

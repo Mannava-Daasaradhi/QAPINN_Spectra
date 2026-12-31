@@ -31,7 +31,7 @@ numbers: FINDINGS.md, "Post-submission errata (2026-09-30)" and "After the submi
   → `results/report/readout_noise.json`).
 - `tasks.py report` / `make report`: every report figure, data file and table from
   committed records.
-- The WISER report (`paper/wiser_report/`) and a rewritten `paper/main.tex` (20 pages).
+- The WISER report (`paper/wiser_report/`) and a rewritten `paper/main.tex` (22 pages).
 
 ### Fixed
 
@@ -68,6 +68,11 @@ numbers: FINDINGS.md, "Post-submission errata (2026-09-30)" and "After the submi
   98–100%), the one-copy heat comparisons (corrupted final metrics), the comparison with
   the Fourier-feature network (diverged at its selected learning rate on the held-out
   seeds), and the frequency-matched model on groundwater (limited by its step size).
+- The paper reports every pre-registered claim with its verdict again, including those that
+  failed (Section 5.6; 5 of 20 checks confirmed with one copy, 10 of 13 with eight). From
+  2026-09-29 it had presented only the claims that held. `scripts/report/paper_tables.py`
+  generates both verdict tables from the corrected records and stops if a recorded check is
+  missing from them.
 
 ## 1.1.1 — 2026-09-27
 
