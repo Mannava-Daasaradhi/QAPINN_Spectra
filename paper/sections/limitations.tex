@@ -4,19 +4,24 @@
 \begin{enumerate}
 \item \textbf{Simulation only, small circuits.} Every circuit runs on a statevector
   simulator; nothing here ran on quantum hardware, and noise is modelled by analytic
-  surrogates checked against a density-matrix simulation. Each circuit is one qubit per
-  copy without entanglement, which a classical computer evaluates cheaply, and simulation
-  cost capped the experiments at 6 qubits. No claim of quantum computational advantage
-  is made.
-\item \textbf{Scope.} The evidence covers one-dimensional problems and one applied
-  scenario, with values from textbook ranges rather than a calibrated site. The classical
-  comparisons reported are multilayer perceptrons of the circuit's size and of about a
-  hundred times its size; the paper does not claim that the circuit beats every classical
-  method.
+  surrogates checked against a density-matrix simulation. On the one-dimensional problems
+  each circuit is one qubit per copy without entanglement, which a classical computer
+  evaluates cheaply, and simulation cost capped the experiments at 6 qubits. No claim of
+  quantum computational advantage is made.
+\item \textbf{Scope.} The positive results cover one-dimensional problems and one applied
+  scenario, with values from textbook ranges rather than a calibrated site. On
+  two-dimensional Helmholtz at $k=10$ and 20 no model, classical or quantum, learned the
+  solution.
+\item \textbf{Classical baselines.} The circuit does not beat every classical method. On
+  Poisson the frequency-matched model has a $3.3\times$ lower median error than eight copies
+  (Section~\ref{sec:allclaims}). On groundwater that model reached only 22.9\% error, but at a
+  step size too small to climb to the height of the mound within the training budget, so the
+  paper draws no conclusion from it.
 \item \textbf{Statistical power.} Five seeds give a smallest Wilcoxon $p$ of 0.0625, so a
   confirmed comparison means all five seeds agree; it does not raise the sample size.
-\item \textbf{Tuning.} The eight-copy model was selected from a small grid of copy counts
-  and learning rates, while classical families received a learning-rate search only.
+\item \textbf{Tuning.} SMCD does not say how many copies to use. One copy failed most of its
+  claims, and eight were selected from a small grid of copy counts and learning rates, while
+  classical families received a learning-rate search only.
 \item \textbf{The affine encoder.} The encoder is restricted to an affine map so that
   $\Omega$ is well defined; a nonlinear encoder would make the frequency set
   input-dependent.

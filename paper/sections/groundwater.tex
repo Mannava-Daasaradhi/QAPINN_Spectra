@@ -94,7 +94,7 @@ structure is exactly the canal ripple that SMCD's frequencies are chosen to capt
   \label{fig:gwspacing}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
   \centering
   \includegraphics[width=0.62\linewidth]{../results/report/figures/groundwater_profile.png}
   \caption{Exact water table between the two rivers (top) and the recharge that drives
@@ -103,7 +103,7 @@ structure is exactly the canal ripple that SMCD's frequencies are chosen to capt
   \label{fig:gwprofile}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
   \centering
   \includegraphics[width=0.62\linewidth]{../results/report/figures/groundwater_planning_map.png}\hfill
   \includegraphics[width=0.36\linewidth]{../results/report/figures/validation_reference_convergence.png}
@@ -115,10 +115,14 @@ structure is exactly the canal ripple that SMCD's frequencies are chosen to capt
 \end{figure}
 
 \subsection{Can the trained model answer it?}
+\label{sec:gwmodels}
 The eight-copy SMCD circuit was trained on held-out seeds 10--14 at the full training
 budget, against a random-frequency circuit and an MLP of the same size, and the large
-MLP (Table~\ref{tab:gw}, Figure~\ref{fig:gwmodels}). Five claims about it were
-pre-registered, and all five hold on every seed.
+MLP (Table~\ref{tab:gw}, Figure~\ref{fig:gwmodels}). Five claims were pre-registered, first
+for one copy and then for eight. With eight copies all five hold on every seed. With one copy
+four of the five fail on every seed: the median error is 53\%, the random-frequency circuit
+and the MLP of the same size are both more accurate, and no waterlogging is predicted at
+all.
 
 \input{sections/groundwater_tables}
 

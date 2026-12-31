@@ -53,7 +53,8 @@ committed to git before the runs that test it, and a script issues every verdict
   split into classical and quantum blocks with no cross term (Sections~\ref{sec:prop4}
   and~\ref{sec:xai}).
 \item \textbf{Evidence} on the Poisson equation and on an applied problem, groundwater
-  under irrigated farmland (Sections~\ref{sec:results}--\ref{sec:groundwater}).
+  under irrigated farmland (Sections~\ref{sec:results}--\ref{sec:groundwater}), with every
+  pre-registered claim reported, including those that failed (Section~\ref{sec:allclaims}).
 \end{enumerate}
 
 \paragraph{Findings in brief.} The circuit realises exactly the frequencies SMCD designs,
@@ -64,3 +65,8 @@ of the solution's modes, which stay unlearned, and a single circuit learns the f
 quickly but gives back the slow one, which eight copies prevent. On waterlogging of
 farmland, eight copies reach 0.09\% error, $18\times$ more accurate than a classical
 network of the same size, and place the waterlogged stretch to within 1\,m.
+
+The limits are just as clear. One copy of the circuit failed most of its claims: on Poisson
+it lost to every classical baseline, and it did not beat random frequencies by the registered
+margin on any problem. With eight copies, a classical model given the same frequencies still
+has the lower median error on Poisson.

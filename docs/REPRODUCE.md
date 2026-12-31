@@ -162,7 +162,7 @@ and checks that it reproduces the recorded value, which confirms the cause run b
 python tasks.py paper
 ```
 
-Wraps `tectonic main.tex` inside `paper/`. Actual result (2026-09-30): 20-page PDF,
+Wraps `tectonic main.tex` inside `paper/`. Actual result (2026-12-31): 22-page PDF,
 clean build (only cosmetic `Overfull \hbox`/`Underfull \hbox` LaTeX line-breaking
 warnings, no errors).
 

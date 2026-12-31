@@ -326,7 +326,7 @@ def cmd_figures(args: argparse.Namespace) -> int:
 
 def cmd_report(args: argparse.Namespace) -> int:
     """Redraw the report figures (results/report/figures/), their data files
-    (results/report/*.json), the paper's groundwater table and the WISER report's numbers,
+    (results/report/*.json), the paper's generated tables and the WISER report's numbers,
     all from committed records. Order matters: the numbers read the data files the
     figure scripts write."""
     import importlib
@@ -337,7 +337,7 @@ def cmd_report(args: argparse.Namespace) -> int:
     for name in ("fig_groundwater", "fig_validation", "fig_headline", "fig_accuracy", "fig_xai",
                  "fig_mechanism", "report_numbers"):
         importlib.import_module(f"report.{name}").main()
-    importlib.import_module("report.paper_tables").groundwater_tables()
+    importlib.import_module("report.paper_tables").main()
     return 0
 
 
