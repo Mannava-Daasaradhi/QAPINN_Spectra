@@ -199,9 +199,12 @@ same circuit with random frequencies was $2.5\times$ more accurate on Poisson an
 more accurate on groundwater; on heat the designed circuit was better on all five seeds, but
 by $1.46\times$, under the $1.5\times$ bar. SMCD predicted that no model would gain more than
 5\% over the MLP on heat, a smoothing operator, and two hybrid models gained 18\% and 12\%.
-Higher coverage did not mean lower error, and the circuit did not leave the lazy-training
-regime earlier than the MLP. On Helmholtz the NTK was steeper inside $\Omega$, not flatter; on
-Poisson a 14-parameter model has too few eigenvalues for that test.
+The circuit did not leave the lazy-training regime earlier than the MLP. On Helmholtz the NTK
+was steeper inside $\Omega$, not flatter; on Poisson a 14-parameter model has too few
+eigenvalues for that test. In the coverage sweep on Poisson, the circuit with full coverage
+had the highest errors (1.58--1.59, against 0.59--0.83 for the two with less), the opposite of
+the claim. On Helmholtz the correlation passed ($-0.94$), but it rests on 8 of the 18 planned
+runs, and every error there is between 0.998 and 1.00, the score of predicting zero.
 
 \paragraph{What failed with eight copies.} The circuit did not match the frequency-matched
 model, which has 83 parameters to the circuit's 91 and a $3.3\times$ lower median error
@@ -215,9 +218,9 @@ registered rule and still say little about the design. The Fourier-feature netwo
 its selected learning rate on the held-out seeds, so $1{,}360\times$ measures a failed
 baseline. The NTK gap of 15.2 is fitted partly to eigenvalues that are only rounding error.
 The share of the gain inside $\Omega$ is close to 100\% for other models too
-(Section~\ref{sec:gwmodels}). On Helmholtz the error ratio rises to 1 only because at $k=10$
-and 20 no model learns anything: every median error is between 0.995 and 1.00, the score of
-predicting zero.
+(Section~\ref{sec:gwmodels}). On Helmholtz the MLP's error divided by the circuit's rises to
+1 only because at $k=10$ and 20 no model learns anything: every median error is between
+0.995 and 1.00, the score of predicting zero.
 
 \emph{What this means.} The evidence supports a narrower claim than the one first registered.
 The design rule pays off once the model has several copies of the circuit. Its advantage is

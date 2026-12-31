@@ -113,9 +113,10 @@ tuning seeds and before any held-out run. An adjudication script issues every ve
 from the committed run records. A claim is confirmed only when its threshold is met and,
 for a comparison between two models, all five paired seeds agree (paired Wilcoxon
 $p\le0.0625$, the smallest value five pairs allow). It is refuted when the threshold is
-missed, and inconclusive when the median meets the threshold but the seeds disagree. No
-threshold is changed and no claim is dropped after a run: Tables~\ref{tab:claims}
-and~\ref{tab:gw} give every verdict, and the full records are published with the code.
+missed, and inconclusive when the median meets the threshold but the seeds disagree. A check
+whose metric cannot be computed is marked insufficient data. No threshold is changed and no
+claim is dropped after a run: Tables~\ref{tab:claims} and~\ref{tab:gw} give every verdict,
+and the full records are published with the code.
 
 \subsection{Implementation}
 \label{sec:implementation}
